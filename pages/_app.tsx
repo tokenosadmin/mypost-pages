@@ -68,7 +68,7 @@ export default function MyApp({ Component, pageProps : { session, ...pageProps }
           <meta name="viewport" content="width=device-width,initial-scale=1" />
           <title>Mypost</title>
           <meta name="description" content="Moneitize your any content in any social media more" />
-          <link rel="shortcut icon" href="/favicon.ico" />
+          {/* <link rel="shortcut icon" href="/favicon.ico" /> */}
           {/* <link rel="mask-icon" href="/icons/mask-icon.svg" color="#FFFFFF" /> */}
           <meta name="theme-color" content="#ffffff" />
           {/* <link rel="apple-touch-icon" href="/icons/touch-icon-iphone.png" />
