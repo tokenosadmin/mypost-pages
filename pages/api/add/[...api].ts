@@ -9,7 +9,6 @@ import {
   TransactionResponseParser,
   zkLoginSponsoredTxExecHandler,
 } from "@shinami/nextjs-zklogin/server/pages";
-import { teardownCrashReporter } from "next/dist/build/swc";
 import { mask, validate } from "superstruct";
 
 /**

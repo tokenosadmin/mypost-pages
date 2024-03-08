@@ -1,9 +1,7 @@
 import * as React from 'react';
-import { LineChart } from '@mui/x-charts/LineChart';
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, LineElement, PointElement,
 Title, Tooltip, Legend } from "chart.js";
-// import "chartjs-plugin-zoom";
 
 ChartJS.register(
   CategoryScale,
