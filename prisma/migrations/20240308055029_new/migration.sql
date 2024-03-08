@@ -1,4 +1,17 @@
 -- CreateTable
+CREATE TABLE "Points" (
+    "id" TEXT NOT NULL,
+    "quantity" TEXT NOT NULL,
+    "reason" TEXT NOT NULL,
+    "type" TEXT NOT NULL,
+    "owner" TEXT NOT NULL,
+    "create_by" TEXT NOT NULL,
+    "create_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Points_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Invite" (
     "id" TEXT NOT NULL,
     "code" TEXT,

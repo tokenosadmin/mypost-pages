@@ -10,13 +10,15 @@ import {useRouter} from "next/router";
 import { LoadingDots } from "@/components/icons";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
+import { Drawer } from "vaul";
+import PriceChart from "./PriceChart";
 
 
-export default function CommonStepperPost({accounts, digest, transactionDigest, step, onBackChange, session, paid, metadata, free}
+export default function CommonStepperPost({accounts, transactionDigest, step, onBackChange, session, paid, metadata, free}
     : 
     {accounts: Account[], step: number, transactionDigest: string,
         onBackChange: (newStep: number) => void, 
-        digest: string, session: any, 
+        session: any, 
         paid: string, metadata: ProfileDB, free: string}) {
     const { isLoading, user, localSession } = session;
     const [clicked, setClicked] = useState(false);
@@ -121,9 +123,9 @@ export default function CommonStepperPost({accounts, digest, transactionDigest, 
     } else {
         submit = <button
             type="button"
-            className="px-6 py-2 bg-sky-800 disabled rounded-md border justify-center items-center text-sm font-semibold text-white shadow-sm "
+            className="px-6 py-2 bg-sky-200 disabled rounded-md border justify-center items-center text-sm font-semibold text-white shadow-sm "
                 >
-                   Disabled
+                   Submit
                 </button>
     }
 
@@ -158,7 +160,7 @@ export default function CommonStepperPost({accounts, digest, transactionDigest, 
                     </Tab.Panels>
                 </Tab.Group>
             </div>
-            <div className="flex gap-x-2">
+            {/* <div className="flex gap-x-2">
                 <Checkbox.Root className="" defaultChecked>
                     <Checkbox.Indicator className="">
                     <CheckIcon />
@@ -167,7 +169,7 @@ export default function CommonStepperPost({accounts, digest, transactionDigest, 
                 <label className="Label" htmlFor="c1">
                     Accept terms and conditions.
                 </label>
-            </div>
+            </div> */}
             <div className="flex gap-x-2 items-center mt-4">
                 <Checkbox.Root className="border-2 border-sky-400 hover:bg-violet3 flex h-5 w-5 appearance-none items-center justify-center rounded-[4px] bg-white outline-none focus:text-sky-400" 
                 defaultChecked id="c1" onCheckedChange={(checked) => setChecked(checked as boolean)}>
@@ -179,6 +181,34 @@ export default function CommonStepperPost({accounts, digest, transactionDigest, 
                     I agree to post a tweet.
                 </label>
                 <label className='text-red-500'>*</label>
+            </div>
+            <div className="flex mt-4 gap-x-10">
+                <div className="flex gap-x-2">
+                    <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
+                        Price
+                    </label>
+                    <label htmlFor="price" className="text-base font-normal leading-6 text-gray-500">
+                        0
+                    </label>
+                    <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
+                        SUI
+                    </label>
+                </div>
+                {/* <a href='' target='_blank' className='text-sky-500 text-sm underline'>LEARN MORE</a> */}
+                <Drawer.Root>
+                    <Drawer.Trigger className=''>
+                    <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
+                    </Drawer.Trigger>
+                    <Drawer.Portal>
+                        <Drawer.Overlay className="fixed inset-0 bg-black/40" />
+                        <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
+                            <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
+                            <div className='overflow-auto mb-20 mt-5'>
+                                <PriceChart/>
+                            </div>
+                        </Drawer.Content>
+                    </Drawer.Portal>
+                </Drawer.Root>
             </div>
             <div className="flex flex-col flex-1 mt-5">
                 <div className="flex justify-between mt-28 px-4 mb-16">

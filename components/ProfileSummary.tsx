@@ -11,11 +11,13 @@ import axios from 'axios';
 import { sui } from '@/lib/api/shinami';
 import { useFollowMutation, useUnfollowMutation } from '@/lib/hooks/api';
 import { FollowData } from '@/types/follow';
-import { ClipboardDocumentIcon, EllipsisVerticalIcon } from '@heroicons/react/24/outline';
+import { ClipboardDocumentIcon, EllipsisVerticalIcon, ArrowRightCircleIcon } from '@heroicons/react/24/outline';
 import { Drawer } from 'vaul';
 import { trucateAddress } from '@/lib/shared/utils';
 import * as Toast from '@radix-ui/react-toast';
 import ProfileTooltip from './ProfileTooltip';
+import PriceChart from './PriceChart';
+import { ArrowTopRightIcon } from '@radix-ui/react-icons';
 
 
 export default function ProfileSummary({ followingmeta, accounts, session ,slug}: 
@@ -303,7 +305,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug}
                     </Drawer.Portal>
                 </Drawer.Root>)
     if (current_user === following_address) {
-        action = <button className='bg-sky-400 rounded-3xl py-1 px-2' onClick={handleEdit}>
+        action = <button className='bg-sky-200 rounded-3xl py-1 px-2' onClick={handleEdit}>
                     <span className='text-center text-white text-normal font-semibold leading-relaxed px-2 py-2'>Edit</span>
                 </button>
     } else {
@@ -406,56 +408,27 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug}
                     </div>
                 </div>
                 <div className='flex py-3 flex-col items-center px-2'>
-                    <button className='rounded-3xl flex items-center px-2 gap-x-2 py-1' onClick={() => router.push(`/follow/${following_address}`)}>
-                        <Image src='/images/sui.png' alt='WW' width={25} height={25} className=''/>
-                        {/* <span className='text-white font-semibold'>SUI</span> */}
+                    <button className='rounded-3xl flex items-center py-1' onClick={() => router.push(`/follow/${following_address}`)}>
+                        <Image src='/images/sui.png' alt='WW' width={25} height={25} className='mr-2'/>
                         <span className='text-center text-base font-medium leading-relaxed text-sky-400'>{price}</span>
+                        <ChevronRightIcon className='w-5 h-5 text-gray-500'/>
                     </button>
-                    <a className='text-sky-400 text-sm underline' href='/faq/price'>learn more</a>
-                    {/* <div>
-                    <ProfileTooltip/>
-                    </div> */}
-                    
-                </div>
-
-            </div>
-
-
-            {/* <div className='flex flex-col z-0'>
-                <div className='flex flex-1 w-full mt-2 justify-between'>
-                    <div>
-                        <div className='w-20 h-20 rounded-full border-white p-2'>
-                            <Image src={avatar} alt='WW' width={100} height={100} className='rounded-full border-white'/>
-                        </div>
-                    </div>
-                    <div>
-                        <div className='flex flex-1 rounded-3xl gap-x-2 items-end'>
-                            <button className='bg-white rounded-3xl flex items-center px-2 gap-x-2' onClick={() => router.push('/follow')}>
-                                <Image src='/images/sui.png' alt='WW' width={25} height={25} className='py-1'/>
-                                <span className='text-center text-sky-500 text-base font-medium leading-relaxed'>{price}</span>
-                            </button>
-                            {follow}
-                        </div>       
-                    </div>
+                    <Drawer.Root>
+                        <Drawer.Trigger className=''>
+                        <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
+                        </Drawer.Trigger>
+                        <Drawer.Portal>
+                            <Drawer.Overlay className="fixed inset-0 bg-black/40" />
+                            <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
+                                <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
+                                <div className='overflow-auto mb-20 mt-5'>
+                                    <PriceChart/>
+                                </div>
+                            </Drawer.Content>
+                        </Drawer.Portal>
+                    </Drawer.Root>
                 </div>
             </div>
-            <div className='mt-2 text-gray-900 text-base font-black leading-relaxed'>{username}</div>
-            <div className='text-gray-500 text-xs font-normal leading-relaxed truncate'>{address}</div>
-            <div className='text-gray-900 text-base font-normal leading-normal mt-2'>{bio}</div>
-            <div className='flex flex-1 gap-x-1 items-center mt-2'>
-                <CalendarDaysIcon className='w-6 h-6'/>
-                <div className='text-neutral-600 text-sm font-normal leading-normal'>Joined <time>{timestamp}</time></div>
-            </div>
-            <div className='flex flex-1 gap-x-8 mt-2'>
-                <div className='flex gap-x-2'>
-                    <span className='text-gray-900 text-sm font-black leading-loose'>{followings}</span>
-                    <span className='text-neutral-600 text-sm font-normal leading-loose'>following</span>
-                </div>
-                <div className='flex gap-x-2'>
-                    <span className='text-gray-900 text-sm font-black leading-loose'>{followers}</span>
-                    <span className='text-neutral-600 text-sm font-normal leading-loose'>followers</span>
-                </div>
-            </div> */}
         </div>
     )
 }

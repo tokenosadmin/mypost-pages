@@ -1,6 +1,8 @@
 import React from "react";
 import PriceTooltip from './PriceTooltip';
 import Tiptap from "./TipTap";
+import { Drawer } from "vaul";
+import PriceChart from "./PriceChart";
 
 
 export default function CommonStepperPaid({paid, onPaidChange, step, onBackChange, onPaidNextChange, free}
@@ -72,7 +74,21 @@ export default function CommonStepperPaid({paid, onPaidChange, step, onBackChang
                 {/* <div className=''>
                     <PriceTooltip/>
                 </div> */}
-                <a href='' target='_blank' className='text-sky-500 text-sm underline'>Learn more</a>
+                {/* <a href='' target='_blank' className='text-sky-500 text-sm underline'>Learn more</a> */}
+                <Drawer.Root>
+                    <Drawer.Trigger className=''>
+                    <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
+                    </Drawer.Trigger>
+                    <Drawer.Portal>
+                        <Drawer.Overlay className="fixed inset-0 bg-black/40" />
+                        <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
+                            <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
+                            <div className='overflow-auto mb-20 mt-5'>
+                                <PriceChart/>
+                            </div>
+                        </Drawer.Content>
+                    </Drawer.Portal>
+                </Drawer.Root>
             </div>
             <div className="flex justify-between mt-28 px-4 mb-16">
                 <button type="button" 

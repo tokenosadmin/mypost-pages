@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation'
 import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline'
 import Tiptap from './TipTap';
 import PriceTooltip from './PriceTooltip';
+import CommonStepperPost from './CommonStepperPost';
 
 
 export default function TransactionStepperPost({accounts, step, onBackChange , summary, digest, session, paid, metadata, free}
@@ -130,7 +131,7 @@ export default function TransactionStepperPost({accounts, step, onBackChange , s
     return (
         <div className='px-2'>
                  <StepperPreview/>
-                 <div className="grid grid-cols-6 mt-2">
+                 {/* <div className="grid grid-cols-6 mt-2"> */}
                      {/* <div className="col-start-1 col-end-7">
                          <label htmlFor="summary" className="block text-base font-bold leading-6 text-gray-900">
                              Summary
@@ -139,70 +140,10 @@ export default function TransactionStepperPost({accounts, step, onBackChange , s
                              <label>{summary}</label>
                          </div>
                      </div> */}
-                 </div>
-                 <div className='bg-white shadow-md px-2'>
-                     <Tab.Group defaultIndex={0} >
-                         <Tab.List className='flex flex-1 gap-x-2 mt-4'>
-                             {tabs.map((tab) => (
-                            <Tab as={Fragment} key={tab.id}>
-                                {({ selected }) =>                         
-                                    <button className={ selected ? 'text-sky-400 text-normal font-bold border-b-2 border-sky-500 focus:outline-none' : 'text-gray-900 text-normal font-normal leading-relaxed' }
-                                        // onClick={() => router.push(`${tab}`)}
-                                    >
-                                    {tab.name}
-                                    </button>
-                                }
-                            </Tab>
-                            ))}
-                        </Tab.List>
-                        <Tab.Panels className='pt-2'>
-                        {tabs.map((tab) => (
-                            <Tab.Panel key={tab.id}>
-                                {/* <div className="mt-2">
-                                    <label>{summary}</label>
-                                </div> */}
-                                <div className='mt-2 pb-2'>
-                                    <Tiptap content={digest} readOnly={true} onChange={undefined} />
-                                </div>
-                            </Tab.Panel>
-                        ))}
-                        </Tab.Panels>
-                    </Tab.Group>
-                </div>
-                <div className="flex mt-4 gap-x-2">
-                    <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
-                        Price
-                    </label>
-                    <label htmlFor="price" className="text-base font-normal leading-6 text-gray-500">
-                        0
-                    </label>
-                    <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
-                        SUI
-                    </label>
-                    <div className=''>
-                    {/* <QuestionMarkCircleIcon className='h-5 w-5 shrink-0 text-sky-500'/> */}
-                    <PriceTooltip/>
-                    </div>
-                    
-                </div>
-                <div className="flex flex-col flex-1 mt-5">
-                    <div className="flex justify-between mt-28 px-4 mb-16">
-                        <button type="button" 
-                            className="px-4 py-2 bg-white rounded-md border border-gray-300 justify-center items-center gap-2.5 inline-flex text-sm font-semibold leading-6 text-gray-900"
-                            onClick={() => onBackChange(step - 1)}
-                        >
-                            Back
-                        </button>
-                        {/* <button
-                            type="button"
-                            className="px-6 py-2 bg-sky-400 rounded-md border justify-center items-center text-sm font-semibold text-white shadow-sm hover:bg-sky-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
-                            onClick={handleSubmit}
-                        >
-                            {submit}
-                        </button> */}
-                        {submit}
-                    </div>
-                </div>
+                 {/* </div> */}
+                 <CommonStepperPost accounts={accounts} transactionDigest={digest} step={step} 
+            onBackChange={onBackChange} session={session} paid={paid} metadata={metadata} free={free}/>
             </div>
     )
 }
+
