@@ -65,7 +65,7 @@ export default function CommonStepperReply({accounts, digest, transactionDigest,
             transaction_digest: digest
         })
 
-        let text = free +  '\n' + `www.mypost.money/reply/${ txmetadata.txDigest }`
+        let text = free +  '\n' + `https://mypost.money/reply/${ txmetadata.txDigest }`
         let slug = `${user.wallet}`;
         let post_id = tx.dependent_post_id
         // if (type === 'post') {

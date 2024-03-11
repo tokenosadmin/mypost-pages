@@ -46,9 +46,31 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     })
 
     const accounts: Account[] = await accountsdb.json()
-    
 
-    return { props: { metadata, accounts, slug } };
+    let res: any[] = []
+
+//     const prepareData = () => {
+//       console.log('in prepare data ' + res)
+//       getData(0, 500),
+//       getData(1, 500),
+//       getData(5, 500),
+//       getData(10, 500),
+//       getData(50, 500),
+//       getData(100, 500),
+//       getData(200, 500),
+//       getData(500, 500)
+//     }
+  
+//     const getData = (accessor: number, cofficient: number) => {
+//         let item: any = {}
+//         item.date = res + ''
+//         item.value = (accessor * accessor / cofficient).toFixed(4)
+//         res.push(res)
+//         //return result
+//     }
+    
+//   prepareData()
+    return { props: { metadata, accounts, slug, res } };
 };
 
 const tabs = [
@@ -58,11 +80,11 @@ const tabs = [
     {id: 3, name: 'Followers'}
 ]
 
-function Profile({metadata, session, accounts, slug} 
+function Profile({metadata, session, accounts, slug, res} 
     : 
     {metadata: ProfileDB, profiledata: any, 
         session: ZkLoginSession, profilepool: any, 
-        accounts: Account[], transactions: any, slug: string}) {
+        accounts: Account[], transactions: any, slug: string, res: any[]}) {
     const { user, localSession } = session;
     const router = useRouter();
     const [activeIndex, setActiveIndex] = useState(0);
@@ -76,7 +98,7 @@ function Profile({metadata, session, accounts, slug}
 
     return (
         <Nav bottomIndex={bottomIndex} leftIndex={-1} user={user}>
-            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug}/>
+            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug} res={res}/>
             <div className='bg-white shadow-md'>
                 <Tab.Group defaultIndex={activeIndex} >
                     <Tab.List className='flex flex-1 justify-between mt-4 px-2'>

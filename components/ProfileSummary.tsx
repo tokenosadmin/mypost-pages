@@ -20,8 +20,8 @@ import PriceChart from './PriceChart';
 import { ArrowTopRightIcon } from '@radix-ui/react-icons';
 
 
-export default function ProfileSummary({ followingmeta, accounts, session ,slug}: 
-    {followingmeta: ProfileDB, accounts: Account[], session: any, slug: string}) {
+export default function ProfileSummary({ followingmeta, accounts, session ,slug ,res}: 
+    {followingmeta: ProfileDB, accounts: Account[], session: any, slug: string, res: any[]}) {
     const [following, setFollowing] = useState(false)
     const [followingdata, setFollowingdata] = useState<FollowData>()
     const [followConfirm, setFollowConfirm] = useState(false)
@@ -422,7 +422,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug}
                             <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
                                 <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
                                 <div className='overflow-auto mb-20 mt-5'>
-                                    <PriceChart/>
+                                    <PriceChart res={res}/>
                                 </div>
                             </Drawer.Content>
                         </Drawer.Portal>

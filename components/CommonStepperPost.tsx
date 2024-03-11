@@ -61,7 +61,7 @@ export default function CommonStepperPost({accounts, transactionDigest, step, on
             content: enpaid.ciphertext
         })
 
-        let text = free +  '\n' + `www.mypost.money/transaction/${ txmetadata.txDigest }`
+        let text = free +  '\n' + `https://mypost.money/transaction/${ txmetadata.txDigest }`
         let slug = `${user.wallet}`;
         const response = await fetch('/api/tweet', {
             method: 'POST',

@@ -11,6 +11,8 @@ import { LoadingDots } from "@/components/icons";
 import { TransactionDB, TransactionDBList } from "@/types/transaction";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
+import { Drawer } from "vaul";
+import PriceChart from "./PriceChart";
 
 
 export default function CommonStepperRepost({accounts, digest, transactionDigest, step, onBackChange, 
@@ -62,7 +64,7 @@ export default function CommonStepperRepost({accounts, digest, transactionDigest
             transaction_digest: digest
         })
 
-        let text = free +  '\n' + `www.mypost.money/repost/${ txmetadata.txDigest }`
+        let text = free +  '\n' + `https://mypost.money/repost/${ txmetadata.txDigest }`
         let slug = `${user.wallet}`;
         let post_id = tx.dependent_post_id
         // if (type === 'post') {
@@ -197,7 +199,21 @@ export default function CommonStepperRepost({accounts, digest, transactionDigest
                         SUI
                     </label>
                 </div>
-                <a href='' target='_blank' className='text-sky-500 text-sm underline'>LEARN MORE</a>
+                {/* <a href='' target='_blank' className='text-sky-500 text-sm underline'>LEARN MORE</a> */}
+                <Drawer.Root>
+                    <Drawer.Trigger className=''>
+                    <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
+                    </Drawer.Trigger>
+                    <Drawer.Portal>
+                        <Drawer.Overlay className="fixed inset-0 bg-black/40" />
+                        <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
+                            <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
+                            <div className='overflow-auto mb-20 mt-5'>
+                                <PriceChart/>
+                            </div>
+                        </Drawer.Content>
+                    </Drawer.Portal>
+                </Drawer.Root>
             </div>
             <div className="flex flex-col flex-1 mt-5">
                 <div className="flex justify-between mt-28 px-4 mb-16">
