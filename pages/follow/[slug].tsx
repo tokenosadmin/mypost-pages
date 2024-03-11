@@ -112,7 +112,7 @@ function Follow({metadata, session, accounts, slug}
 
     return (
         <Nav bottomIndex={-1} leftIndex={-1} user={user}>
-            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug}/>
+            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug} res={[]}/>
             <div className='bg-white shadow-md px-2'>
             <div className='mt-2 flex justify-between items-center'>
                     <div className='text-black text-lg font-bold leading-7'>
