@@ -17,6 +17,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/api/auth/[...nextauth].ts.bk", "components/AdminProtocoltsx"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/api/auth/[...nextauth].ts.bk", "components/AdminProtocoltsx", "components/TipTap.tsx.bk"],
   "exclude": ["node_modules"]
 }

@@ -1,8 +1,9 @@
 import React from "react";
 import PriceTooltip from './PriceTooltip';
-import Tiptap from "./TipTap";
 import { Drawer } from "vaul";
 import PriceChart from "./PriceChart";
+import TipTap from "./TipTap";
+// import Tiptap2 from "./TipTap2";
 
 
 export default function CommonStepperPaid({paid, onPaidChange, step, onBackChange, onPaidNextChange, free}
@@ -42,7 +43,7 @@ export default function CommonStepperPaid({paid, onPaidChange, step, onBackChang
                     <label className='text-red-500'>*</label>
             </div>
             <div className='mt-2'>
-                <Tiptap content={paid} readOnly={false} onChange={(value: any) => onPaidChange(value)} />
+                <TipTap content={paid} readOnly={false} onChange={(value: any) => onPaidChange(value)} />
             </div>
             {/* <div className="relative mt-2 rounded-md shadow-sm">
                     <input

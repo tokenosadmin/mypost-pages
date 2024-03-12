@@ -1,14 +1,14 @@
-'use client'
+
 import { Editor, EditorContent, BubbleMenu, useEditor, FloatingMenu, } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import CharacterCount from '@tiptap/extension-character-count'
-import Placeholder from '@tiptap/extension-placeholder';
+import Placeholder from '@tiptap/extension-placeholder'
 import React, {useEffect} from 'react'
-// import './styles.scss'
+import './tiptap.module.scss'
 
 const limit = 280
 
-const Tiptap = ({content, readOnly, onChange} : {content: string, readOnly: boolean, onChange: any}) => {
+const TipTap = ({content, readOnly, onChange} : {content: string, readOnly: boolean, onChange: any}) => {
 const editor = useEditor({
     content,
     editable: !readOnly, // Set the editable prop based on the readOnly prop
@@ -59,37 +59,45 @@ const editor = useEditor({
 //     }
 //   }, [editor]);
 
+if (!editor) {
+  return null
+}
 
   return (
-    <>
-     {editor && <BubbleMenu className="bubble-menu" tippyOptions={{ duration: 100 }} editor={editor}>
-     <button
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .toggleBold()
-            .run()
-        }
-        className={editor.isActive('bold') ? 'is-active' : ''}
-      >
-        bold
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .toggleItalic()
-            .run()
-        }
-        className={editor.isActive('italic') ? 'is-active' : ''}
-      >
-        italic
-      </button>
-      <button
+    <React.Fragment>
+      {!readOnly && <div className='flex gap-x-2 flex-wrap max-w-full gap-y-1'>
+          <button
+            onClick={() => editor.chain().focus().toggleBold().run()}
+            disabled={
+              !editor.can()
+                .chain()
+                .focus()
+                .toggleBold()
+                .run()
+            }
+            className={editor.isActive('bold') ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1' 
+            : 
+            'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
+          >
+            Bold
+            {/* <FontBoldIcon/> */}
+          </button>
+          <button
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+            disabled={
+              !editor.can()
+                .chain()
+                .focus()
+                .toggleItalic()
+                .run()
+            }
+            className={editor.isActive('italic') 
+            ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+             : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
+          >
+            italic
+          </button>
+          <button
         onClick={() => editor.chain().focus().toggleStrike().run()}
         disabled={
           !editor.can()
@@ -98,7 +106,9 @@ const editor = useEditor({
             .toggleStrike()
             .run()
         }
-        className={editor.isActive('strike') ? 'is-active' : ''}
+        className={editor.isActive('strike')
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         strike
       </button>
@@ -111,88 +121,116 @@ const editor = useEditor({
             .toggleCode()
             .run()
         }
-        className={editor.isActive('code') ? 'is-active' : ''}
+        className={editor.isActive('code')
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         code
       </button>
-      {/* <button onClick={() => editor.chain().focus().unsetAllMarks().run()}>
+      <button onClick={() => editor.chain().focus().unsetAllMarks().run()} 
+      className='text-sm border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'>
         clear marks
       </button>
-      <button onClick={() => editor.chain().focus().clearNodes().run()}>
+      <button onClick={() => editor.chain().focus().clearNodes().run()}
+      className='text-sm border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'>
         clear nodes
       </button>
       <button
         onClick={() => editor.chain().focus().setParagraph().run()}
-        className={editor.isActive('paragraph') ? 'is-active' : ''}
+        className={editor.isActive('paragraph') 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1'}
       >
         paragraph
-      </button> */}
-      {/* <button
+      </button>
+      <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}
+        className={editor.isActive('heading', { level: 1 }) 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         h1
       </button>
       <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}
+        className={editor.isActive('heading', { level: 2 }) 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         h2
       </button>
       <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={editor.isActive('heading', { level: 3 }) ? 'is-active' : ''}
+        className={editor.isActive('heading', { level: 3 }) 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         h3
       </button>
       <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-        className={editor.isActive('heading', { level: 4 }) ? 'is-active' : ''}
+        className={editor.isActive('heading', { level: 4 }) 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         h4
       </button>
       <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 5 }).run()}
-        className={editor.isActive('heading', { level: 5 }) ? 'is-active' : ''}
+        className={editor.isActive('heading', { level: 5 }) 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         h5
       </button>
       <button
         onClick={() => editor.chain().focus().toggleHeading({ level: 6 }).run()}
-        className={editor.isActive('heading', { level: 6 }) ? 'is-active' : ''}
+        className={editor.isActive('heading', { level: 6 }) 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         h6
-      </button> */}
+      </button>
       <button
         onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={editor.isActive('bulletList') ? 'is-active' : ''}
+        className={editor.isActive('bulletList') 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         bullet list
       </button>
       <button
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={editor.isActive('orderedList') ? 'is-active' : ''}
+        className={editor.isActive('orderedList') 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         ordered list
       </button>
       <button
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-        className={editor.isActive('codeBlock') ? 'is-active' : ''}
+        className={editor.isActive('codeBlock') 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         code block
       </button>
-      {/* <button
+      <button
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={editor.isActive('blockquote') ? 'is-active' : ''}
+        className={editor.isActive('blockquote') 
+        ? 'bg-slate-600 text-white text-sm border-2 rounded-xl border-slate-600 p-1'
+        : 'text-sm text-black border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'}
       >
         blockquote
       </button>
-      <button onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+      <button onClick={() => editor.chain().focus().setHorizontalRule().run()}
+      className='text-sm border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'>
         horizontal rule
       </button>
-      <button onClick={() => editor.chain().focus().setHardBreak().run()}>
+      <button onClick={() => editor.chain().focus().setHardBreak().run()}
+      className='text-sm border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'>
         hard break
-      </button> */}
+      </button>
       <button
         onClick={() => editor.chain().focus().undo().run()}
         disabled={
@@ -201,8 +239,7 @@ const editor = useEditor({
             .focus()
             .undo()
             .run()
-        }
-      >
+        } className='text-sm border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'>
         undo
       </button>
       <button
@@ -213,177 +250,18 @@ const editor = useEditor({
             .focus()
             .redo()
             .run()
-        }
+        } className='text-sm border-2 rounded-xl border-slate-600 p-1 hover:bg-slate-400'
       >
         redo
       </button>
-      </BubbleMenu>}
-      {editor && <FloatingMenu className="floating-menu" tippyOptions={{ duration: 100 }} editor={editor}>
-      <button
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .toggleBold()
-            .run()
-        }
-        className={editor.isActive('bold') ? 'is-active' : ''}
-      >
-        bold
-      </button>
-      {/* <button
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .toggleItalic()
-            .run()
-        }
-        className={editor.isActive('italic') ? 'is-active' : ''}
-      >
-        italic
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleStrike().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .toggleStrike()
-            .run()
-        }
-        className={editor.isActive('strike') ? 'is-active' : ''}
-      >
-        strike
-      </button> */}
-      {/* <button
-        onClick={() => editor.chain().focus().toggleCode().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .toggleCode()
-            .run()
-        }
-        className={editor.isActive('code') ? 'is-active' : ''}
-      >
-        code
-      </button> */}
-      {/* <button onClick={() => editor.chain().focus().unsetAllMarks().run()}>
-        clear marks
-      </button>
-      <button onClick={() => editor.chain().focus().clearNodes().run()}>
-        clear nodes
-      </button>
-      <button
-        onClick={() => editor.chain().focus().setParagraph().run()}
-        className={editor.isActive('paragraph') ? 'is-active' : ''}
-      >
-        paragraph
-      </button> */}
-      {/* <button
-        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}
-      >
-        h1
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}
-      >
-        h2
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={editor.isActive('heading', { level: 3 }) ? 'is-active' : ''}
-      >
-        h3
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()}
-        className={editor.isActive('heading', { level: 4 }) ? 'is-active' : ''}
-      >
-        h4
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleHeading({ level: 5 }).run()}
-        className={editor.isActive('heading', { level: 5 }) ? 'is-active' : ''}
-      >
-        h5
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleHeading({ level: 6 }).run()}
-        className={editor.isActive('heading', { level: 6 }) ? 'is-active' : ''}
-      >
-        h6
-      </button> */}
-      <button
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={editor.isActive('bulletList') ? 'is-active' : ''}
-      >
-        bullet list
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={editor.isActive('orderedList') ? 'is-active' : ''}
-      >
-        ordered list
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-        className={editor.isActive('codeBlock') ? 'is-active' : ''}
-      >
-        code block
-      </button>
-      <button
-        onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={editor.isActive('blockquote') ? 'is-active' : ''}
-      >
-        blockquote
-      </button>
-      {/* <button onClick={() => editor.chain().focus().setHorizontalRule().run()}>
-        horizontal rule
-      </button>
-      <button onClick={() => editor.chain().focus().setHardBreak().run()}>
-        hard break
-      </button> */}
-      <button
-        onClick={() => editor.chain().focus().undo().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .undo()
-            .run()
-        }
-      >
-        undo
-      </button>
-      <button
-        onClick={() => editor.chain().focus().redo().run()}
-        disabled={
-          !editor.can()
-            .chain()
-            .focus()
-            .redo()
-            .run()
-        }
-      >
-        redo
-      </button>
-      </FloatingMenu>}
-
-      <EditorContent content={content} editor={editor} className=''/>
+      </div>}
+      <EditorContent content={content} editor={editor} className='mt-2' />
       {!readOnly && <div className="character-count text-sm mt-2">
         {editor?.storage.characterCount.characters()}/{limit}
-        {/* <br />
-        {editor?.storage.characterCount.words()} words */}
       </div>}
-    </>
+    </React.Fragment>
     
   )
 }
 
-export default Tiptap
+export default TipTap

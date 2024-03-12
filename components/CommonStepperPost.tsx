@@ -1,7 +1,6 @@
 import React, { Fragment, useState } from "react";
 import { Tab } from '@headlessui/react';
 import { Account } from "@/types/auth";
-import Tiptap from "./TipTap";
 import { ProfileDB } from "@/types/profile";
 import { useTransactionMutation } from '@/lib/hooks/api';
 import { API_HOST, MYPOST_MOVE_PACKAGE_ID } from "@/lib/api/move";
@@ -12,6 +11,7 @@ import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { Drawer } from "vaul";
 import PriceChart from "./PriceChart";
+import Tiptap from "./TipTap";
 
 
 export default function CommonStepperPost({accounts, transactionDigest, step, onBackChange, session, paid, metadata, free}

@@ -2,7 +2,6 @@ import React, { Fragment, useState } from 'react' ;
 import StepperPreview from "./StepperPost";
 import { Tab } from '@headlessui/react';
 import { Account } from "@/types/auth";
-import dynamic from 'next/dynamic';
 import { Google, LoadingDots } from "@/components/icons";
 import { useTransactionMutation } from '@/lib/hooks/api';
 import { ProfileDB } from '@/types/profile';
