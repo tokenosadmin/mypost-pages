@@ -94,8 +94,8 @@ function Invite({ session, redirectTo} : {session: any, redirectTo: string}) {
     }
 
     return (
-        <Nav bottomIndex={-1} leftIndex={-1} user={user}>
-            <div className="flex flex-col items-center">
+        // <Nav bottomIndex={-1} leftIndex={-1} user={user}>
+            <div className="flex flex-col items-center mt-5">
                 {/* <div className="mt-2"> */}
                     <input
                     id="code"
@@ -108,16 +108,17 @@ function Invite({ session, redirectTo} : {session: any, redirectTo: string}) {
                     />
                 {/* </div> */}
                 <div className="flex gap-x-2 px-5 mt-5 items-center">
-                    <InformationCircleIcon className="w-8 h-8 text-sky-500"/>
-                    <div className="text-sky-500">Currently in Beta testing, Breaking changes may occur !!!</div>
+                    <InformationCircleIcon className="w-8 h-8 text-red-500"/>
+                    <div className="text-red-500">Currently in invitation-only testing, breaking changes and data loss may occur !!!</div>
                 </div>
                 {/* <div className=' bg-white'> */}
                     {button}
                 {/* </div> */}
                 {invalid && <div className="text-red-500 mt-2">Invalid Code</div>}
                 {used && <div className="text-red-500 mt-2">Code used</div>}
+                <div className="mt-5 text-gray-800 text-base px-2 text-center">please contact admin@mypost.money <br/> for invitation code</div>
             </div>
-        </Nav>
+        // </Nav>
     )
 }
 

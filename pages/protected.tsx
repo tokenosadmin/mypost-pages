@@ -58,7 +58,7 @@ export default withZkLoginSessionRequired(({ session }) => {
   //   };
   // }, []);
 
-  if (isLoading) return <p>Loading zkLogin session...</p>;
+  if (isLoading) return <p>Loading session...</p>;
 
   return (
     <>

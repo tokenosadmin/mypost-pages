@@ -119,7 +119,7 @@ export function getSession() {
 //export default NextAuth(authOptions)
 
 export default async function auth(req: NextApiRequest, res: NextApiResponse) {
-  console.log('in next auth ' + JSON.stringify(req.body) )
+  //console.log('in next auth ' + JSON.stringify(req.body) )
   let url = req.body.callbackUrl as string
   if (url) {
     let paramMap = url.split('?')[1]
