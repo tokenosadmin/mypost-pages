@@ -59,9 +59,9 @@ function Redirect({ session, redirectTo }: {session: any, redirectTo: string}) {
         getRedirect()
     }, [address, redirectTo, redirectTo.length, router])
     return (
-        <Nav bottomIndex={-1} leftIndex={-1} user={user}>
-            Rediecting
-        </Nav>
+       // <Nav bottomIndex={-1} leftIndex={-1} user={user}>
+            <div>Rediecting</div>
+       // </Nav>
     )
 }
 

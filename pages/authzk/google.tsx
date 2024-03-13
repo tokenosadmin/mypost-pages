@@ -7,6 +7,6 @@ export default withGoogleCallback(({ status }) => {
     case "error":
       return <p>Something went wrong</p>;
     default:
-      return <p>Google callback</p>;
+      return <p>Start to Log in </p>;
   }
 });

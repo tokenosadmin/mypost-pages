@@ -58,6 +58,10 @@ function Transactions({session, accounts, metadata } : {session: any, accounts: 
     const accountSession = useSession();
     let email = accountSession.data?.user.email;
 
+    if (isLoading) {
+        return <div>Loading</div>
+    }
+
 
     const handleFreeChange = (newFree: string, limit: number) => {
         // console.log(event)

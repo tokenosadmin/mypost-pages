@@ -31,6 +31,10 @@ function Home({session, slug}: {session: any, slug: string}) {
         return <div>Loading</div>
     }
 
+    if (isLoading) {
+        return <div>Loading Session</div>
+    }
+
     return (
     <Nav bottomIndex={0} leftIndex={-1} user={user}>
         <Tab.Group defaultIndex={activeIndex} >

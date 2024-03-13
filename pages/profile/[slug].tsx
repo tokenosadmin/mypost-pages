@@ -85,7 +85,7 @@ function Profile({metadata, session, accounts, slug, res}
     {metadata: ProfileDB, profiledata: any, 
         session: ZkLoginSession, profilepool: any, 
         accounts: Account[], transactions: any, slug: string, res: any[]}) {
-    const { user, localSession } = session;
+    const { user, localSession, isLoading} = session;
     const router = useRouter();
     const [activeIndex, setActiveIndex] = useState(0);
     const [followermeta, setFollowerMeta] = useState<any>({})
@@ -95,6 +95,11 @@ function Profile({metadata, session, accounts, slug, res}
         bottomIndex = -1
     }
 
+    if (isLoading) {
+        return <div>Loading</div>
+    }
+
+    
 
     return (
         <Nav bottomIndex={bottomIndex} leftIndex={-1} user={user}>

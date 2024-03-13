@@ -175,6 +175,10 @@ function Transaction ({session, profiledata, tx ,transactiondata, slug}
             </Nav>
         )
     }
+
+    if (isLoading) {
+        return <div>Loading</div>
+    }
     return (
         <Nav bottomIndex={-1} leftIndex={-1} user={user}>
             <div className='px-2 mt-2'>
