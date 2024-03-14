@@ -420,7 +420,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
                         <Drawer.Portal>
                             <Drawer.Overlay className="fixed inset-0 bg-black/40" />
                             <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
-                                <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
+                                <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 5000</div>
                                 <div className='overflow-auto mb-20 mt-5'>
                                     <PriceChart res={res}/>
                                 </div>
