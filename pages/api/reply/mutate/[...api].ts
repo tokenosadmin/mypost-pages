@@ -31,7 +31,7 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
             arguments: [
                 txb.object(body.pool),
                 txb.pure(body.content),
-                txb.pure.u64(5000),
+                txb.pure.u64(500),
                 txb.pure(body.transaction_digest),
                 txb.pure('new reply'),
                 txb.object('0x6')

@@ -188,16 +188,6 @@ export default function CommonStepperReply({accounts, digest, transactionDigest,
                     </Tab.Panels>
                 </Tab.Group>
             </div>
-            <div className="flex gap-x-2">
-                <Checkbox.Root className="" defaultChecked>
-                    <Checkbox.Indicator className="">
-                    <CheckIcon />
-                    </Checkbox.Indicator>
-                </Checkbox.Root>
-                <label className="Label" htmlFor="c1">
-                    Accept terms and conditions.
-                </label>
-            </div>
             <div className="flex gap-x-2 items-center mt-4">
                 <Checkbox.Root className="border-2 border-sky-400 hover:bg-violet3 flex h-5 w-5 appearance-none items-center justify-center rounded-[4px] bg-white outline-none focus:text-sky-400" 
                 defaultChecked id="c1" onCheckedChange={(checked) => setChecked(checked as boolean)}>
