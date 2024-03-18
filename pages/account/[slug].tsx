@@ -14,6 +14,7 @@ import { GetServerSideProps } from 'next';
 import { API_HOST } from '@/lib/api/move';
 import { ACCOUNT_LIST_ROUTE, INVITE_CREATE, PROFILE_GET_ROUTE, PROFILE_MUTATEDB_ROUTE } from '@/lib/api/constant';
 import { getFaucetHost, requestSuiFromFaucetV0 } from '@mysten/sui.js/faucet';
+import axios from "axios";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     console.log('in account slug ' + JSON.stringify(context.query))
@@ -23,14 +24,25 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       redirectTo = context.query.redirectTo as string
       console.log('in redirect redirectTo ' + redirectTo)
     }
-    const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
-        method: 'POST',
-        headers: {
-        'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ slug }),
+    let metadata = null
+    // const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
+    //     method: 'POST',
+    //     headers: {
+    //     'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify({ slug }),
+    // })
+    // const metadata: ProfileDB = await metadatadb.json()
+    axios
+    .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug : slug })
+    .then((res) => {
+        console.log('in redirect ' + JSON.stringify(res.data))
+        metadata = res.data
+    // setLoading(false)
     })
-    const metadata: ProfileDB = await metadatadb.json()
+    .catch((err) => {
+        console.log(err)
+    });
 
     const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
         method: 'POST',
