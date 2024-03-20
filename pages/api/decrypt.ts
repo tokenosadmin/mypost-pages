@@ -1,7 +1,5 @@
 // pages/api/encrypt.ts
 import type { NextApiRequest, NextApiResponse } from 'next';
-const VAULT_SERVER_ADDRESS = "localhost:8200"
-const VAULT_TOKEN = "hvs.CAESIDpFK7lH1ywkwx0cJLx2vdbMmQkpw5uhD23Pikotd5DbGh4KHGh2cy56d2E1WVhyVDRNOHRRVHNOYUNEMlhkMGs"
 
 const VAULT_ADDR = 'https://sample-cluster-public-vault-02709b99.0c293c21.z1.hashicorp.cloud:8200';
 const VAULT_NAMESPACE = 'admin'
