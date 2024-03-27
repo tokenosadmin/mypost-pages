@@ -24,25 +24,25 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       redirectTo = context.query.redirectTo as string
       console.log('in redirect redirectTo ' + redirectTo)
     }
-    let metadata = null
-    // const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //     'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify({ slug }),
-    // })
-    // const metadata: ProfileDB = await metadatadb.json()
-    axios
-    .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug : slug })
-    .then((res) => {
-        console.log('in redirect ' + JSON.stringify(res.data))
-        metadata = res.data
-    // setLoading(false)
+    //let metadata = null
+    const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ slug }),
     })
-    .catch((err) => {
-        console.log(err)
-    });
+    const metadata: ProfileDB = await metadatadb.json()
+    // axios
+    // .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug : slug })
+    // .then((res) => {
+    //     console.log('in redirect ' + JSON.stringify(res.data))
+    //     metadata = res.data
+    // // setLoading(false)
+    // })
+    // .catch((err) => {
+    //     console.log(err)
+    // });
 
     const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
         method: 'POST',

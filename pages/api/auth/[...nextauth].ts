@@ -63,6 +63,7 @@ export const authOptions: NextAuthOptions = {
             address: address,
             create_at: new Date(),
             profile: JSON.stringify(profile),
+            no_of_followers: profile?.followers_count,
             status: true
           }
           await fetch(`${API_HOST}${ACCOUNT_MUTATE_ROUTE}`, {

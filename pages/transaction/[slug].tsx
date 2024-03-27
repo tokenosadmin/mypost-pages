@@ -1,7 +1,7 @@
 import { GetServerSideProps } from 'next';
 import { ZkLoginSession, withZkLoginSessionRequired } from "@shinami/nextjs-zklogin/client";
 import Nav from '@/components/Nav';
-import { ACCESS_CHECK_ROUTE, ACCESS_HISTORY_LIST_ROUTE, PROFILE_GET_ROUTE, TRANSACTION_GET } from '@/lib/api/constant';
+import { ACCESS_CHECK_ROUTE, ACCESS_HISTORY_LIST_ROUTE, ACCOUNT_LIST_ROUTE, PROFILE_GET_ROUTE, TRANSACTION_GET } from '@/lib/api/constant';
 import { API_HOST } from '@/lib/api/move';
 import { sui } from '@/lib/api/shinami'
 import { ClipboardDocumentIcon, EllipsisVerticalIcon, InformationCircleIcon } from '@heroicons/react/24/outline'
@@ -20,6 +20,7 @@ import * as Toast from '@radix-ui/react-toast';
 import TransactionHeader from '@/components/TransactionHeader';
 import TransactionContent from '@/components/TransactionContent';
 import TransactionFooter from '@/components/TransactionFooter';
+import { Account } from '@/types/auth';
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -64,6 +65,32 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             id: txs[0].transaction_id,
             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
         })
+
+        const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ slug }),
+        })
+        const accounts: Account[] = await accountsdb.json()
+    
+        if (accounts.length === 0) {
+            return {
+                redirect: {
+                  destination: `${API_HOST}/accountnotfound`, // Redirect destination
+                  permanent: true, // Temporary redirect
+                },
+            }
+        }
+    
+        let no_of_followers = 1
+    
+        for (let i = 0; i < accounts.length; i++) {
+            if (accounts[i].no_of_followers) {
+                no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+            }
+        }
         
         //console.log(JSON.stringify(transactiondata))
     } catch (error) {

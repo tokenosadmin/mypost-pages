@@ -1,7 +1,7 @@
 #[allow(unused_use)]
 #[lint_allow(self_transfer)]
 module mypost::profile {
-    friend mypost::transaction;
+    friend mypost::post;
     friend mypost::reply;
     friend mypost::repost;
     use std::option::{Self, Option};
@@ -16,8 +16,9 @@ module mypost::profile {
     use sui::tx_context::{Self, TxContext, sender};
     use sui::url::{Self, Url};
     use sui::object_table::{Self, ObjectTable};
-    use mypost::transaction::{Self, Transaction};
-    use mypost::price::{Self};
+    use mypost::post::{Self, Transaction};
+    use mypost::profile_price::{Self};
+    use mypost::protocol::{ Self,Interval };
     use sui::event;
     use std::debug;
 
@@ -25,11 +26,10 @@ module mypost::profile {
     const PROFILE_NOT_EXISTS: u64 = 1;
     const NOT_FOLLOWING: u64 = 2;
     const CANNOT_FOLLOW_SELF: u64 = 3;
+    const VALUE_TOO_SMALL: u64 = 4;
     const INSUFFICIENT_FUND: u64 = 1;
     //const MINIMUM_FUND: u64 = 1;
 
-    const RPOFILE_OWNER_FEE_PERCENT: u64 = 5;
-    const PROTOCOL_FEE_PERCENT: u64 = 1;
     // const SUI_MIST: u64 = 1000000000;
 
 
@@ -49,6 +49,13 @@ module mypost::profile {
         profile_id: ID,
         price: u64,
         timestamp_ms: u64
+    }
+
+    struct Param has store {
+        buy_subject_fee: u64,
+        sell_subject_fee: u64,
+        coefficient: u64,
+        impact: u64
     }
 
     struct Follower has key, store {
@@ -73,6 +80,9 @@ module mypost::profile {
         following: address,
         follower: address,
         follower_profile: ID,
+        coefficient: u64,
+        follow_subject_fee_percent: u64,
+        impact: u64,
         price: u64,
         timestamp_ms: u64
     }
@@ -84,6 +94,9 @@ module mypost::profile {
         following: address,
         follower: address,
         follower_profile: ID,
+        coefficient: u64,
+        unfollow_subject_fee_percent: u64,
+        impact: u64,
         price: u64,
         timestamp_ms: u64
     }
@@ -97,6 +110,7 @@ module mypost::profile {
         last_price: u64,
         balance: Balance<SUI>,
         owner: address,
+        param: Param,
         no_of_followers: u64,
         no_of_followings: u64,
         followers: ObjectTable<address, Follower>,
@@ -123,11 +137,36 @@ module mypost::profile {
         timestamp_ms: u64
     }
 
+    struct ParamUpdated has copy, drop {
+        old_buy_subject_fee: u64,
+        old_sell_subject_fee: u64,
+        old_coefficient: u64,
+        new_buy_subject_fee: u64,
+        new_sell_subject_fee: u64,
+        new_coefficient: u64,
+        timestamp_ms: u64
+    }
+
     struct ProfileChecked has copy, drop {
         meta_id: ID,
         profile_id: ID,
         pool_id: ID,
         exist: bool
+    }
+
+    struct ProfileUpdated has copy, drop {
+        id: ID,
+        old_name: String,
+        old_bio: String,
+        old_avatar: String,
+        new_name: String,
+        new_bio: String,
+        new_avatar: String,
+        timestamp_ms: u64
+    }
+
+    struct UpdateFeeCap has key, store {
+        id: UID
     }
 
     struct PROFILE has drop {}
@@ -146,16 +185,64 @@ module mypost::profile {
         transfer::share_object(global_profiles);
     }
 
+    // public fun get_param(param: &Param): (u64,u64, u64) {
+    //     let buy_fee = param.buy_subject_fee;
+    //     let sell_fee = param.sell_subject_fee;
+    //     let coefficient = param.coefficient;
+    //     (buy_fee, sell_fee, coefficient)
+    // }
+
+    public fun update_param(_: &Profile, pool: &mut ProfilePool, buy_fee: u64, 
+    sell_fee: u64, coefficient: u64, clock: &Clock) {
+        assert!(coefficient >= pool.param.coefficient, VALUE_TOO_SMALL);
+        if (buy_fee > 20) {
+            buy_fee = 20;
+        };
+        if (sell_fee > 20) {
+            sell_fee = 20;
+        };
+        if (coefficient > 100) {
+            coefficient = 100;
+        };
+        if (coefficient < 1) {
+            coefficient = 1;
+        };
+        pool.param.buy_subject_fee = buy_fee;
+        pool.param.sell_subject_fee = sell_fee;
+        pool.param.coefficient = coefficient;
+        event::emit(ParamUpdated{
+            old_buy_subject_fee: pool.param.buy_subject_fee,
+            old_sell_subject_fee: pool.param.sell_subject_fee,
+            old_coefficient: pool.param.coefficient,
+            new_buy_subject_fee: buy_fee,
+            new_sell_subject_fee: sell_fee,
+            new_coefficient: coefficient,
+            timestamp_ms: clock::timestamp_ms(clock),
+        })
+    }
+
     entry fun edit_profile(
         name: vector<u8>,
         bio: vector<u8>,
         avatar: vector<u8>,
         profile: &mut Profile,
-        ctx: &mut TxContext
+        clock: &Clock,
     ) {
         profile.avatar = string::utf8(avatar);
         profile.bio = string::utf8(bio);
         profile.name = string::utf8(name);
+        event::emit({
+            ProfileUpdated {
+                id: object::uid_to_inner(&profile.id),
+                old_avatar: profile.avatar,
+                old_bio: profile.bio,
+                old_name: profile.name,
+                new_avatar: string::utf8(avatar),
+                new_bio: string::utf8(bio),
+                new_name: string::utf8(name),
+                timestamp_ms: clock::timestamp_ms(clock),
+            }
+        })
     }
 
     #[lint_allow(self_transfer)]
@@ -164,13 +251,19 @@ module mypost::profile {
         bio: vector<u8>,
         avatar: vector<u8>,
         global: &mut Global,
+        impact: u64,
         clock: &Clock,
         ctx: &mut TxContext
     ) {
         //check whether have profile created
         let exists = object_table::contains(&global.profiles, sender(ctx));
         assert!(!exists, PROFILE_EXISTS);
-
+        if (impact < 1) {
+            impact = 1;   
+        };
+        if (impact > 10000) {
+            impact = 10000;
+        };
         let id = object::new(ctx);
         let inner_id = object::uid_to_inner(&id);
         let pool_id = object::new(ctx);
@@ -181,6 +274,12 @@ module mypost::profile {
         let inner_follower_id = object::uid_to_inner(&follower_id);
         let following_id = object::new(ctx);
         let inner_following_id = object::uid_to_inner(&following_id);
+        let param = Param{
+            buy_subject_fee: 0,
+            sell_subject_fee: 5,
+            impact: impact,
+            coefficient: 10
+        };
 
         let pool = ProfilePool{
             id: pool_id,
@@ -190,6 +289,7 @@ module mypost::profile {
             last_price: 0,
             balance: balance::zero(),
             owner: sender(ctx),
+            param: param,
             no_of_followers: 0,
             no_of_followings: 0,
             followers: object_table::new(ctx),
@@ -197,7 +297,7 @@ module mypost::profile {
             transactions: object_table::new(ctx)
         };
 
-        let profile = Profile{
+        let profile = Profile {
             id: id,
             owner: sender(ctx),
             name: string::utf8(name),
@@ -215,8 +315,6 @@ module mypost::profile {
             }
         );
         object_table::add(&mut global.profiles, sender(ctx), data);
-
-        //let current_price = getPrice(profile.no_of_followers);
         let follower = Follower {
             id: follower_id,
             follower_profile: inner_id,
@@ -237,6 +335,9 @@ module mypost::profile {
                 following_profile: inner_id,
                 follower: sender(ctx),
                 follower_profile: inner_id,
+                coefficient: 10,
+                follow_subject_fee_percent: 0,
+                impact: impact,
                 price: 0,
                 timestamp_ms: clock::timestamp_ms(clock),
             }
@@ -248,7 +349,7 @@ module mypost::profile {
         object_table::add(&mut pool.followings, sender(ctx), following);
         pool.no_of_followings =  1;
         // update profile pool price
-        pool.price = price::getProfilePrice(1);
+        pool.price = profile_price::getProfilePrice(1, 10, impact);
         transfer::transfer( profile, sender(ctx));
         transfer::share_object(pool);
     }
@@ -265,18 +366,17 @@ module mypost::profile {
             profile_id = data.for;
         };
         event::emit(
-                ProfileChecked{
-                    meta_id: meta_id,
-                    profile_id: profile_id,
-                    pool_id: pool_id,
-                    exist: exists
-                }
-            );
+            ProfileChecked{
+                meta_id: meta_id,
+                profile_id: profile_id,
+                pool_id: pool_id,
+                exist: exists
+            }
+        );
     }
 
     #[lint_allow(self_transfer)]
     public entry fun follow(payment: Coin<SUI>, 
-        protocol_destination: address,
         global: &mut Global, 
         my_profile: &mut Profile, 
         following_pool: &mut ProfilePool, 
@@ -294,30 +394,25 @@ module mypost::profile {
         let inner_follower_id = object::uid_to_inner(&follower_id);
         assert!(following_pool.owner != sender(ctx), CANNOT_FOLLOW_SELF);
         let value = coin::value(&payment);
+        
+        let follow_subject_fee_percent = following_pool.param.buy_subject_fee;
+        let coefficient = following_pool.param.coefficient;
+        let impact = following_pool.param.impact;
 
-        let current_price = price::getProfilePrice(following_pool.no_of_followers);
-        let subjectFee = current_price * RPOFILE_OWNER_FEE_PERCENT / 100;
-        let protocolFee = current_price * PROTOCOL_FEE_PERCENT / 100;
-        assert!(value >= current_price + subjectFee + protocolFee, INSUFFICIENT_FUND);
-        //coin::split(&mut payment, current_price, ctx);
-        //TODO 
+        let current_price = profile_price::getProfilePrice(following_pool.no_of_followers, coefficient, impact);
+        //debug::print(&current_price);;
+        let subjectFee = current_price * follow_subject_fee_percent / 100;
+        let amount = current_price + subjectFee;
+        // debug::print(&value);
+        // debug::print(&amount);
+        assert!(value >= amount, INSUFFICIENT_FUND);
         let price_coin = coin::split(&mut payment, current_price, ctx);
         
         balance::join(&mut following_pool.balance, coin::into_balance(price_coin));
         //transfer::public_transfer(coin::split(&mut payment, current_price, ctx), object::uid_to_address(&pool.id));
         transfer::public_transfer(coin::split(&mut payment, subjectFee, ctx), following_pool.owner);
-        transfer::public_transfer(coin::split(&mut payment, protocolFee, ctx), protocol_destination);
         transfer::public_transfer(payment, tx_context::sender(ctx));
 
-       // let _following_summary = object_table::borrow(&global.profiles, profile.owner);
-        // let follow = Follow {
-        //     id: follower_id,
-        //     following: profile.owner,
-        //     following_profile: object::uid_to_inner(&profile.id),
-        //     follower: my_profile.owner,
-        //     follower_profile: object::uid_to_inner(&my_profile.id),
-        //     price: current_price,
-        // };
         let follower = Follower {
             id: follower_id,
             follower_profile: object::uid_to_inner(&my_profile.id),
@@ -338,6 +433,9 @@ module mypost::profile {
                 following_profile: following_pool.for,
                 follower: my_profile.owner,
                 follower_profile: object::uid_to_inner(&my_profile.id),
+                coefficient: coefficient,
+                follow_subject_fee_percent: follow_subject_fee_percent,
+                impact: impact,
                 price: current_price,
                 timestamp_ms: clock::timestamp_ms(clock),
             }
@@ -352,7 +450,7 @@ module mypost::profile {
         follower_pool.no_of_followings = follower_pool.no_of_followings + 1;
         // update profile pool price
         following_pool.last_price = current_price;
-        following_pool.price = price::getProfilePrice(following_pool.no_of_followers);
+        following_pool.price = profile_price::getProfilePrice(following_pool.no_of_followers, coefficient, impact);
     }
 
     #[lint_allow(self_transfer)]
@@ -363,6 +461,7 @@ module mypost::profile {
         following_pool: &mut ProfilePool, 
         follower_pool: &mut ProfilePool,
         clock: &Clock,
+        interval: &Interval,
         ctx: &mut TxContext) {
             let follower = object_table::contains(&following_pool.followers, follower_profile.owner);
             let following = object_table::contains(&follower_pool.followings, following_pool.owner);
@@ -373,9 +472,18 @@ module mypost::profile {
             assert!(following_profile_exists, PROFILE_NOT_EXISTS);
             assert!(follower_profile_exists, PROFILE_NOT_EXISTS);
 
-            let current_price = price::getProfilePrice(following_pool.no_of_followers - 1);
-            let subjectFee = current_price * RPOFILE_OWNER_FEE_PERCENT / 100;
-            let protocolFee = current_price * PROTOCOL_FEE_PERCENT / 100;
+            let unfollow_subject_fee_percent = following_pool.param.sell_subject_fee;
+            let coefficient = following_pool.param.coefficient;
+            let impact = following_pool.param.impact;
+
+            let bought_ms = object_table::borrow(&following_pool.followers, sender(ctx)).timestamp_ms;
+            let sold_ms = clock::timestamp_ms(clock);
+            
+            let protocol_fee_percent = protocol::get_protocol_fee(interval, bought_ms, sold_ms);
+
+            let current_price = profile_price::getProfilePrice(following_pool.no_of_followers - 1, coefficient, impact);
+            let subjectFee = current_price * unfollow_subject_fee_percent / 100;
+            let protocolFee = current_price * protocol_fee_percent / 100;
             // remove coin from pool
             let revenue = balance::split(&mut following_pool.balance, current_price -  subjectFee -  protocolFee);
             
@@ -408,16 +516,17 @@ module mypost::profile {
                 following_profile: following_pool.for,
                 follower: follower_profile.owner,
                 follower_profile: object::uid_to_inner(&follower_profile.id),
+                coefficient: coefficient,
+                unfollow_subject_fee_percent: unfollow_subject_fee_percent,
+                impact: impact,
                 price: current_price,
                 timestamp_ms: clock::timestamp_ms(clock),
             }
         );
         follower_pool.no_of_followings = follower_pool.no_of_followings - 1;
         following_pool.last_price = current_price;
-        following_pool.price = price::getProfilePrice(following_pool.no_of_followers);
+        following_pool.price = profile_price::getProfilePrice(following_pool.no_of_followers, coefficient, impact);
     }
-
-
 
 
     public(friend) fun get_profile_id(pool: &ProfilePool): ID {
@@ -442,11 +551,8 @@ module mypost::profile {
             price: price,
             timestamp_ms: clock::timestamp_ms(clock)
         };
-            object_table::add(&mut pool.transactions, id, transaction_metadata);
+        object_table::add(&mut pool.transactions, id, transaction_metadata);
     }
-
-
-
 
     #[test_only]
     public fun init_for_testing(otw: PROFILE, ctx: &mut TxContext) {
@@ -462,4 +568,5 @@ module mypost::profile {
         };
         transfer::public_share_object(global);
     }
+
 }

@@ -43,8 +43,8 @@ interface Account {
   session_state: string | null,
   address: string,
   create_at: string,
-  status: boolean
-
+  status: boolean,
+  no_of_followers: string
 }
 
 

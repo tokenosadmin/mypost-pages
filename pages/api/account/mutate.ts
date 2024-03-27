@@ -36,6 +36,7 @@ export default async function handler(
           address,
           create_at,
           profile,
+          no_of_followers,
           status,
         } = req.body;
        // console.log('in account save or update ' + JSON.stringify(req.body))
@@ -68,6 +69,7 @@ export default async function handler(
               id_token,
               create_at,
               profile,
+              no_of_followers,
               session_state,
             },
             create: {
@@ -91,6 +93,7 @@ export default async function handler(
               address,
               create_at,
               profile,
+              no_of_followers,
               status,
             },
           });

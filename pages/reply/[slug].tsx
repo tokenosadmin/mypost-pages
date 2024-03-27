@@ -1,7 +1,7 @@
 import { GetServerSideProps } from 'next';
 import { ZkLoginSession, withZkLoginSessionRequired } from "@shinami/nextjs-zklogin/client";
 import Nav from '@/components/Nav';
-import { REPLY_ACCESS_CHECK_ROUTE, REPLY_ACCESS_HISTORY_LIST_ROUTE, REPLY_GET, TRANSACTION_GET } from '@/lib/api/constant';
+import { ACCOUNT_LIST_ROUTE, REPLY_ACCESS_CHECK_ROUTE, REPLY_ACCESS_HISTORY_LIST_ROUTE, REPLY_GET, TRANSACTION_GET } from '@/lib/api/constant';
 import { API_HOST } from '@/lib/api/move';
 import { sui } from '@/lib/api/shinami'
 import { ReplyAccessDB, ReplyDB, TransactionDB } from '@/types/transaction';
@@ -17,6 +17,7 @@ import ReplyPostDisplay from '@/components/ReplyPostDisplay';
 import ReplyHeader from '@/components/ReplyHeader';
 import ReplyContent from '@/components/ReplyContent';
 import ReplyFooter from '@/components/ReplyFooter';
+import { Account } from '@/types/auth';
 
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -92,6 +93,29 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             id: reply.reply_id,
             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
         })
+        const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ slug }),
+        })
+        const accounts: Account[] = await accountsdb.json()
+    
+        if (accounts.length === 0) {
+            return {
+                redirect: {
+                  destination: `${API_HOST}/accountnotfound`, // Redirect destination
+                  permanent: true, // Temporary redirect
+                },
+            }
+        }
+        let no_of_followers = 1
+        for (let i = 0; i < accounts.length; i++) {
+            if (accounts[i].no_of_followers) {
+                no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+            }
+        }
         //console.log(JSON.stringify(transactiondata))
     } catch (error) {
         console.error("Error fetching data:", error);

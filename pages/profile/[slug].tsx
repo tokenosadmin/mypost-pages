@@ -18,7 +18,6 @@ import axios from "axios";
 export const getServerSideProps: GetServerSideProps = async (context) => {
     // Extract the id from context.params
     const { slug } = context.params as { slug: string };
-  
     // Fetch data using the id or perform other server-side operations
     const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
         method: 'POST',
@@ -47,30 +46,15 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
     const accounts: Account[] = await accountsdb.json()
 
-    let res: any[] = []
+    let no_of_followers = 1
 
-//     const prepareData = () => {
-//       console.log('in prepare data ' + res)
-//       getData(0, 500),
-//       getData(1, 500),
-//       getData(5, 500),
-//       getData(10, 500),
-//       getData(50, 500),
-//       getData(100, 500),
-//       getData(200, 500),
-//       getData(500, 500)
-//     }
-  
-//     const getData = (accessor: number, cofficient: number) => {
-//         let item: any = {}
-//         item.date = res + ''
-//         item.value = (accessor * accessor / cofficient).toFixed(4)
-//         res.push(res)
-//         //return result
-//     }
-    
-//   prepareData()
-    return { props: { metadata, accounts, slug, res } };
+    for (let i = 0; i < accounts.length; i++) {
+        if (accounts[i].no_of_followers) {
+            no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+        }
+    }
+
+    return { props: { metadata, accounts, slug, no_of_followers } };
 };
 
 const tabs = [

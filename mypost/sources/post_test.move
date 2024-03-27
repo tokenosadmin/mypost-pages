@@ -1,12 +1,13 @@
 #[test_only]
 #[allow(unused_use)]
-module mypost::transaction_test {
+module mypost::post_test {
     use sui::test_scenario as ts;
-    use mypost::transaction::{Self, TransactionPool, Transaction, Access};
+    use mypost::post::{Self, TransactionPool, Transaction, Access};
     use mypost::profile::{Self, Global, Profile, ProfilePool, PROFILE};
     use sui::test_utils;
     use sui::sui::SUI;
     use sui::clock::{Self, Clock};
+    use mypost::protocol::{Self, Interval};
     use sui::coin;
 
 
@@ -26,6 +27,7 @@ module mypost::transaction_test {
                 ts::ctx(&mut ts)
             );
             profile::create_global(ts::ctx(&mut ts));
+            protocol::create_interval(ts::ctx(&mut ts));
         };
         {
             ts::next_tx(&mut ts, ALICE);
@@ -37,6 +39,7 @@ module mypost::transaction_test {
                 b"bio",
                 b"avatar",
                 &mut global,
+                100,
                 &clock,
                 ts::ctx(&mut ts)
             );
@@ -54,6 +57,7 @@ module mypost::transaction_test {
                 b"bio",
                 b"avatar",
                 &mut global,
+                100, 
                 &clock,
                 ts::ctx(&mut ts)
             );
@@ -63,11 +67,14 @@ module mypost::transaction_test {
         };
         {
             ts::next_tx(&mut ts, ALICE);
+            let coin = coin::mint_for_testing<SUI>(2000000000, ts::ctx(&mut ts));
             let pool: ProfilePool = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
-            transaction::create(&mut pool, 
+            post::create(&mut pool, 
             b"conent",
-            5000,
+            100,
+            10000,
+            coin,
             b"digest",
             &clock,
             ts::ctx(&mut ts));
@@ -79,23 +86,23 @@ module mypost::transaction_test {
             assert!(ts::has_most_recent_for_sender<Transaction>(&ts), 1);
             assert!(ts::has_most_recent_shared<TransactionPool>(), 1);
             let tpool: TransactionPool = ts::take_shared(&ts);
-            let number = transaction::get_no_of_accessors(&tpool);
+            let number = post::get_no_of_accessors(&tpool);
             assert!(number == 1, 1);
             ts::return_shared<TransactionPool>(tpool);
         };
         {
             ts::next_tx(&mut ts, BOB);
-            let coin = coin::mint_for_testing<SUI>(200000, ts::ctx(&mut ts));
+            let coin = coin::mint_for_testing<SUI>(2000000000, ts::ctx(&mut ts));
             let tpool: TransactionPool = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
-            transaction::buy(coin, ADMIN, b"digest", &mut tpool, &clock, ts::ctx(&mut ts));
+            post::buy(coin,b"digest", &mut tpool, &clock, ts::ctx(&mut ts));
             ts::return_shared<TransactionPool>(tpool);
             clock::destroy_for_testing(clock);
         };
         {
             ts::next_tx(&mut ts, BOB);
             let tpool: TransactionPool = ts::take_shared(&ts);
-            let number = transaction::get_no_of_accessors(&tpool);
+            let number = post::get_no_of_accessors(&tpool);
             assert!(number == 2, 1);
             ts::return_shared<TransactionPool>(tpool);
         };
@@ -103,12 +110,13 @@ module mypost::transaction_test {
             ts::next_tx(&mut ts, ALICE);
             //let coin = coin::mint_for_testing<SUI>(200000, ts::ctx(&mut ts));
             let tpool: TransactionPool = ts::take_shared(&ts);
+            let interval: Interval = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
-            transaction::sell(ADMIN, b"digest", &mut tpool, &clock, ts::ctx(&mut ts));
+            post::sell(ADMIN, b"digest", &mut tpool, &clock, &interval, ts::ctx(&mut ts));
             ts::return_shared<TransactionPool>(tpool);
+            ts::return_shared<Interval>(interval);
             clock::destroy_for_testing(clock);
         };
-
         ts::end(ts);
     }
 }

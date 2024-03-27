@@ -178,6 +178,7 @@ model Account {
   address           String
   create_at         DateTime
   profile           String? @db.Text
+  no_of_followers   String
   status            Boolean @default(true)
   @@unique([providerAccountId, provider, address, status])
 }

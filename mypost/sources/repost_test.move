@@ -7,6 +7,7 @@ module mypost::repost_test {
     use sui::test_utils;
     use sui::sui::SUI;
     use sui::clock::{Self, Clock};
+    use mypost::protocol::{Self, Interval};
     use sui::coin;
 
     const ADMIN: address = @0xAD;
@@ -25,6 +26,7 @@ module mypost::repost_test {
                 ts::ctx(&mut ts)
             );
             profile::create_global(ts::ctx(&mut ts));
+            protocol::create_interval(ts::ctx(&mut ts));
         };
         {
             ts::next_tx(&mut ts, ALICE);
@@ -36,6 +38,7 @@ module mypost::repost_test {
                 b"bio",
                 b"avatar",
                 &mut global,
+                100,
                 &clock,
                 ts::ctx(&mut ts)
             );
@@ -53,6 +56,7 @@ module mypost::repost_test {
                 b"bio",
                 b"avatar",
                 &mut global,
+                100,
                 &clock,
                 ts::ctx(&mut ts)
             );
@@ -62,11 +66,13 @@ module mypost::repost_test {
         };
         {
             ts::next_tx(&mut ts, ALICE);
+            let coin = coin::mint_for_testing<SUI>(2000000000, ts::ctx(&mut ts));
             let pool: ProfilePool = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             repost::create(&mut pool, 
             b"conent",
-            5000,
+            100, 100000,
+            coin,
             b"digest",
             b"digest",
             &clock,
@@ -79,23 +85,23 @@ module mypost::repost_test {
             assert!(ts::has_most_recent_for_sender<Repost>(&ts), 1);
             assert!(ts::has_most_recent_shared<RepostPool>(), 1);
             let tpool: RepostPool = ts::take_shared(&ts);
-            let number = repost::get_no_of_accessors(&tpool);
+            let number = repost::get_no_of_bought(&tpool);
             assert!(number == 1, 1);
             ts::return_shared<RepostPool>(tpool);
         };
         {
             ts::next_tx(&mut ts, BOB);
-            let coin = coin::mint_for_testing<SUI>(200000, ts::ctx(&mut ts));
+            let coin = coin::mint_for_testing<SUI>(2000000000, ts::ctx(&mut ts));
             let tpool: RepostPool = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
-            repost::buy(coin, ADMIN, b"digest",  b"digest",&mut tpool, &clock, ts::ctx(&mut ts));
+            repost::buy(coin, b"digest",  b"digest",&mut tpool, &clock, ts::ctx(&mut ts));
             ts::return_shared<RepostPool>(tpool);
             clock::destroy_for_testing(clock);
         };
         {
             ts::next_tx(&mut ts, BOB);
             let tpool: RepostPool = ts::take_shared(&ts);
-            let number = repost::get_no_of_accessors(&tpool);
+            let number = repost::get_no_of_bought(&tpool);
             assert!(number == 2, 1);
             ts::return_shared<RepostPool>(tpool);
         };
@@ -103,9 +109,11 @@ module mypost::repost_test {
             ts::next_tx(&mut ts, ALICE);
             //let coin = coin::mint_for_testing<SUI>(200000, ts::ctx(&mut ts));
             let tpool: RepostPool = ts::take_shared(&ts);
+            let interval: Interval = ts::take_shared(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
-            repost::sell(ADMIN, b"digest", b"digest", &mut tpool, &clock, ts::ctx(&mut ts));
+            repost::sell(ADMIN, b"digest", b"digest", &mut tpool, &interval , &clock, ts::ctx(&mut ts));
             ts::return_shared<RepostPool>(tpool);
+            ts::return_shared<Interval>(interval);
             clock::destroy_for_testing(clock);
         };
         ts::end(ts);

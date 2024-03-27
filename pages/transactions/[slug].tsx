@@ -41,7 +41,14 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             },
         }
     }
-    //console.log(JSON.stringify(metadata))
+
+    let no_of_followers = 1
+
+    for (let i = 0; i < accounts.length; i++) {
+        if (accounts[i].no_of_followers) {
+            no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+        }
+    }
 
 
     return { props: { accounts, metadata } };

@@ -194,6 +194,7 @@ CREATE TABLE "Account" (
     "address" TEXT NOT NULL,
     "create_at" TIMESTAMP(3) NOT NULL,
     "profile" TEXT,
+    "no_of_followers" TEXT NOT NULL,
     "status" BOOLEAN NOT NULL DEFAULT true,
 
     CONSTRAINT "Account_pkey" PRIMARY KEY ("id")

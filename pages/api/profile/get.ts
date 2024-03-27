@@ -1,9 +1,6 @@
 
 import prisma from "@/lib/prisma";
-import { Account } from "@/types/auth";
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { getServerSession } from "next-auth";
-
 
 export default async function handler(
     req: NextApiRequest,

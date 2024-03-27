@@ -4,12 +4,13 @@ module mypost::profile_test {
     use sui::test_scenario as ts;
     use sui::tx_context;
     use sui::test_utils;
-    use mypost::profile::{Self, Global, Profile, ProfilePool, PROFILE};
+    use mypost::profile::{Self, Global, Profile, ProfilePool, PROFILE, Param};
     use sui::transfer;
     use sui::sui::SUI;
     use sui::object_table;
     use sui::object::{Self, ID};
     use sui::clock::{Self, Clock};
+    use mypost::protocol::{Self, Interval};
     use sui::coin;
     use std::debug;
 
@@ -30,6 +31,7 @@ module mypost::profile_test {
                 ts::ctx(&mut ts)
             );
             profile::create_global(ts::ctx(&mut ts));
+            protocol::create_interval(ts::ctx(&mut ts));
         };
         {
             ts::next_tx(&mut ts, ADMIN);
@@ -47,6 +49,7 @@ module mypost::profile_test {
                 b"bio",
                 b"avatar",
                 &mut global,
+                100,
                 &clock,
                 ts::ctx(&mut ts)
             );
@@ -70,6 +73,7 @@ module mypost::profile_test {
                 b"bio",
                 b"avatar",
                 &mut global,
+                10, 
                 &clock,
                 ts::ctx(&mut ts)
             );
@@ -84,8 +88,8 @@ module mypost::profile_test {
             let following_pool: ProfilePool = ts::take_shared(&ts);
             let bob_profile: Profile = ts::take_from_sender(&ts);
             let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
-            let coin = coin::mint_for_testing<SUI>(300000, ts::ctx(&mut ts));
-            profile::follow(coin, ADMIN, &mut global, 
+            let coin = coin::mint_for_testing<SUI>(3000000, ts::ctx(&mut ts));
+            profile::follow(coin, &mut global, 
             &mut bob_profile, &mut following_pool, &mut follower_pool,
             &clock, ts::ctx(&mut ts) );
             ts::return_shared<Global>(global);
@@ -98,6 +102,7 @@ module mypost::profile_test {
         {
             ts::next_tx(&mut ts, ALICE);
             let global: Global = ts::take_shared(&ts);
+            let interval: Interval = ts::take_shared(&ts);
             let alice_profile: Profile = ts::take_from_sender(&ts);
             let follower_pool: ProfilePool = ts::take_shared(&ts);
             let following_pool: ProfilePool = ts::take_shared(&ts);
@@ -105,8 +110,9 @@ module mypost::profile_test {
             profile::unfollow(&global, ADMIN, 
             &mut alice_profile, 
             &mut following_pool, &mut follower_pool, 
-            &clock, ts::ctx(&mut ts));
+            &clock, &interval, ts::ctx(&mut ts));
             ts::return_shared<Global>(global);
+            ts::return_shared<Interval>(interval);
             ts::return_shared<ProfilePool>(following_pool);
             ts::return_shared<ProfilePool>(follower_pool);
             ts::return_to_sender<Profile>(&ts, alice_profile);
