@@ -20,6 +20,7 @@ declare module "next-auth" {
     export interface Profile {
       profile_image_url_https: string
       description: string
+      followers_count: string
     }
 }
 
