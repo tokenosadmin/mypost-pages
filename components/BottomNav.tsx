@@ -47,13 +47,13 @@ export default function BottomNav(props: {index: number, user: any}) {
 
  
     return (
-        <nav className="flex flex-1 w-full fixed bottom-0 left-0 right-0 bg-slate-50 shadow-xl z-50">
+        <nav className="flex flex-1 w-full fixed bottom-0 left-0 right-0 bg-gray-50 shadow-xl z-50">
         <ul role="list" className="flex flex-1 justify-evenly w-full">
             {navigation.map((item , index) => (
             <li key={index} onClick={() => handleSelect(index)}>
                 <button
                     className={classNames(
-                    selectedItem == index ? 'bg-gray-50 text-sky-400' : 'text-gray-700 hover:text-sky-400 hover:bg-gray-50',
+                    selectedItem == index ? 'bg-gray-50 text-sky-400' : 'text-gray-900 hover:text-sky-400 hover:bg-gray-50',
                     'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold'
                     )}
                     onClick={() => {
@@ -67,7 +67,7 @@ export default function BottomNav(props: {index: number, user: any}) {
                 {/* <div> */}
                     <item.icon
                         className={classNames(
-                        selectedItem === index ? 'text-sky-400' : 'text-gray-400 group-hover:text-sky-400',
+                        selectedItem === index ? 'text-sky-400' : 'text-gray-600 group-hover:text-sky-400',
                         'h-8 w-8 shrink-0'
                         )}
                         aria-hidden="true"

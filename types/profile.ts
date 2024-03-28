@@ -20,6 +20,7 @@ interface ProfileDB {
     profile_meta_id: string,
     global_id: string,
     package_id: string,
+    interval_id: string,
     create_at: Date,
 }
 

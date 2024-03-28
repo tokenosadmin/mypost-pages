@@ -18,7 +18,7 @@ export default async function handler(
     let address = req.body.slug
     try {
         let accounts = await prisma.$queryRaw`select *
-        from "Account" a where address = ${address} and status =true`
+        from test.Account a where a.address = ${address} and a.status =true`
         //const accounts: Account[] = await prisma.account.findMany();
         res.status(200).json( accounts )
       } catch (err) {

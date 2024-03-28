@@ -12,7 +12,7 @@ export default async function handler(
         try {
             //console.log(req.body.slug)
             let accesses = await prisma.$queryRaw`SELECT *
-            FROM "Access" at where at.Transaction_digest = ${req.body.slug}
+            FROM test.Access at where at.Transaction_digest = ${req.body.slug}
             ORDER BY at.Create_at DESC
             LIMIT ${pageSize} OFFSET ${offset};`
 

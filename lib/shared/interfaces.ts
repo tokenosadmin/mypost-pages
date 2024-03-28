@@ -4,7 +4,8 @@ export const ProfileRequest = object({
   name: string(),
   global: string(),
   bio: string(),
-  avatar: string()
+  avatar: string(),
+  impact: string()
 })
 export type ProfileRequest = Infer<typeof ProfileRequest>
 
@@ -12,7 +13,6 @@ export const FollowRequest = object({
   price: string(),
   budget: string(),
   coin_count: string(),
-  protocol_destination: string(),
   global: string(),
   my_profile: string(),
   following_pool: string(),
@@ -23,6 +23,7 @@ export type FollowRequest = Infer<typeof FollowRequest>
 export const UnFollowRequest = object({
   protocol_destination: string(),
   global: string(),
+  interval: string(),
   my_profile: string(),
   following_pool: string(),
   follower_pool: string()
@@ -58,6 +59,9 @@ export type PublishRequest = Infer<typeof PublishRequest>
 
 export const TransactionRequest = object({
   pool: string(),
+  coin_count: string(),
+  impact: string(),
+  quantity: string(),
   content: string()
 })
 export type TransactionRequest = Infer<typeof TransactionRequest>
@@ -65,6 +69,9 @@ export type TransactionRequest = Infer<typeof TransactionRequest>
 export const ReplyRequest = object({
   pool: string(),
   content: string(),
+  coin_count: string(),
+  impact: string(),
+  quantity: string(),
   transaction_digest: string()
 })
 export type ReplyRequest = Infer<typeof ReplyRequest>
@@ -72,6 +79,9 @@ export type ReplyRequest = Infer<typeof ReplyRequest>
 export const RepostRequest = object({
   pool: string(),
   content: string(),
+  coin_count: string(),
+  impact: string(),
+  quantity: string(),
   transaction_digest: string()
 })
 
@@ -103,7 +113,6 @@ export const BuyRequest = object({
   price: string(),
   budget: string(),
   coin_count: string(),
-  protocol_destination: string(),
   transaction_digest: string(),
   pool: string()
 })
@@ -112,7 +121,8 @@ export type BuyRequest = Infer<typeof BuyRequest>
 export const SellRequest = object({
   protocol_destination: string(),
   transaction_digest: string(),
-  pool: string()
+  pool: string(),
+  interval: string()
 })
 export type SellRequest = Infer<typeof SellRequest>
 
@@ -120,7 +130,8 @@ export const ReplySellRequest = object({
   protocol_destination: string(),
   transaction_digest: string(),
   reply_digest: string(),
-  pool: string()
+  pool: string(),
+  interval: string()
 })
 export type ReplySellRequest = Infer<typeof ReplySellRequest>
 
@@ -128,7 +139,8 @@ export const RepostSellRequest = object({
   protocol_destination: string(),
   transaction_digest: string(),
   repost_digest: string(),
-  pool: string()
+  pool: string(),
+  interval: string()
 })
 export type RepostSellRequest = Infer<typeof RepostSellRequest>
 

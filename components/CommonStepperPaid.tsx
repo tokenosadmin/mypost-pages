@@ -1,17 +1,20 @@
-import React from "react";
+import React, { useState } from "react";
 import PriceTooltip from './PriceTooltip';
 import { Drawer } from "vaul";
 import PriceChart from "./PriceChart";
 import TipTap from "./TipTap";
+import * as Slider from '@radix-ui/react-slider';
+import PriceTable from "./PriceTable";
 // import Tiptap2 from "./TipTap2";
 
 
-export default function CommonStepperPaid({paid, onPaidChange, step, onBackChange, onPaidNextChange, free}
+export default function CommonStepperPaid({paid, onPaidChange, step, onBackChange, onPaidNextChange, free, impact, quantity, onQuantityChange}
     : {
         paid: string, onPaidChange: (newPaid: any) => void, 
         step: number, onBackChange: (newStep: number) => void,
         onPaidNextChange: (newDigest: string, newStep: number) => void,
-        free: string
+        free: string , impact: number, quantity: number,
+        onQuantityChange: (newQuantity: number) => void
     }) {
 
     let paidContent = free + '<br/>'  + 'paid content' 
@@ -34,6 +37,9 @@ export default function CommonStepperPaid({paid, onPaidChange, step, onBackChang
                 Next
             </button>
     }
+    
+    let minimum_price = parseFloat((impact * 100 / quantity).toString()).toFixed(4);
+    let maximum_price = impact * 100 / 1;
     return (
         <React.Fragment>
             <div className='flex gap-x-2 mt-2'>
@@ -43,53 +49,62 @@ export default function CommonStepperPaid({paid, onPaidChange, step, onBackChang
                     <label className='text-red-500'>*</label>
             </div>
             <div className='mt-2'>
-                <TipTap content={paid} readOnly={false} onChange={(value: any) => onPaidChange(value)} />
+                <TipTap content={paid} readOnly={false} onChange={(value: any) => onPaidChange(value)}/>
             </div>
-            {/* <div className="relative mt-2 rounded-md shadow-sm">
-                    <input
-                    type="number"
-                    name="price"
-                    id="price"
-                    className="block rounded-md border-0 py-1.5 text-center text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-sky-500 text-sm leading-6"
-                    placeholder="0.00"
-                    aria-describedby="price-currency"
-                    value={price}
-                    onChange={handlePrice}
-                    />
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                        <span className="text-gray-500 text-sm" id="price-currency">
-                            SUI
-                        </span>
-                    </div>
-            </div> */}
-            <div className="flex flex-1 items-center mt-2 gap-x-2">
-                <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
-                    Price
-                </label>
-                <label htmlFor="price" className="text-base font-normal leading-6 text-gray-500">
-                    0
-                </label>
-                <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
-                    SUI
-                </label>
-                {/* <div className=''>
-                    <PriceTooltip/>
-                </div> */}
-                {/* <a href='' target='_blank' className='text-sky-500 text-sm underline'>Learn more</a> */}
+            <Slider.Root
+                className="relative flex items-center select-none touch-none w-3/4 h-5 mt-2 mx-auto"
+                defaultValue={[1000]}
+                min={1}
+                max={1000}
+                step={1}
+                onValueChange={(value) => {
+                    onQuantityChange(value[0])
+                }}
+            >
+                <Slider.Track className="bg-sky-200 relative grow rounded-full h-[3px] px-10">
+                    <Slider.Range className="absolute bg-sky-500 rounded-full h-full" />
+                </Slider.Track>
+                <Slider.Thumb
+                    className="block w-4 h-4 bg-white shadow-[0_2px_10px] shadow-blackA4 rounded-[10px] hover:bg-violet3 focus:outline-none"
+                    aria-label="Volume"
+                />
+            </Slider.Root>
+            <div className="flex justify-around mt-4">
+                <div className="text-base flex gap-x-2">
+                    <span className="font-bold">Total Quantities</span>
+                    <span className="text-sky-400 font-medium">{quantity}</span>
+                </div>
                 <Drawer.Root>
                     <Drawer.Trigger className=''>
-                    <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
+                        <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
                     </Drawer.Trigger>
                     <Drawer.Portal>
                         <Drawer.Overlay className="fixed inset-0 bg-black/40" />
                         <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
-                            <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
-                            <div className='overflow-auto mb-20 mt-5'>
-                                <PriceChart res={[]}/>
+                            <div className='mt-5 text-xl font-semibold'>price = impact * constant / number of available access quantities</div>
+                            <div className='mt-2 text-sm font-normal text-gray-800'><span className="font-semibold">impact</span> = number of followers in socail media / 1000</div>
+                            <div className='mt-2 text-sm font-normal  text-gray-800'><span className="font-semibold">constant</span> is adjustable value between 1 and 100</div>
+                            <div className="flex relative justify-center mt-5 font-bold text-base">
+                                    <div className="px-2">Total Qty</div>
+                                    <div className="px-2">Availabe Qty</div>
+                                    <div className="px-2">Price in SUI</div>
+                                </div>
+                            <div className='overflow-auto mb-20 mt-2'>
+                                <PriceTable impact={impact} qty={quantity}/>
                             </div>
                         </Drawer.Content>
                     </Drawer.Portal>
                 </Drawer.Root>
+            </div>
+            <div className="flex justify-around mt-4">
+                <div>
+                    <div className="tex-base font-bold">Minimum Price</div>
+                    <div className="text-sky-400 font-mediums">{minimum_price}</div>
+                </div>
+                <div>
+                    <div className="tex-base font-bold">Maximum Price</div>
+                    <div className="text-sky-400 font-mediums">{maximum_price}</div>
+                </div>
             </div>
             <div className="flex justify-between mt-28 px-4 mb-16">
                 <button type="button" 

@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST, INTERVAL_OBJECT_ID } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -18,12 +18,24 @@ import { REPLY_ACCESS_MUTATEDB, REPLY_MUTATEDB_ROUTE, REPOST_ACCESS_MUTATEDB, RE
 const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
     const [error, body] = validate(req.body, RepostRequest);
     if (error) throw new InvalidRequest(error.message);
+    
+    let coindata = await sui.getCoins({owner: wallet})
   
     console.log("Preparing create tx for zkLogin wallet", wallet);
   
     const gaslessTxBytes = await buildGaslessTransactionBytes({
       sui,
       build: async (txb) => {
+        if (parseInt(body.coin_count) > 1) {
+            let len = coindata.data.length;
+            let i = 1;
+            let base = coindata.data[0].coinObjectId;
+            while (i < len) {
+                let tobeMerged = coindata.data[i].coinObjectId;
+                txb.mergeCoins(txb.object(base), [txb.object(tobeMerged)]);
+                i = i + 1;   
+            }
+        }
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
         txb.moveCall({
@@ -31,7 +43,9 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
             arguments: [
                 txb.object(body.pool),
                 txb.pure(body.content),
-                txb.pure.u64(500),
+                txb.pure.u64(body.impact),
+                txb.pure.u64(body.quantity),
+                txb.object(coindata.data[0].coinObjectId),
                 txb.pure(body.transaction_digest),
                 txb.pure('new repost'),
                 txb.object('0x6')
@@ -58,6 +72,7 @@ const parseTxRes: TransactionResponseParser<RepostResponse> = async (_, txRes, u
         repost_id: data.repost_id,
         pool_id: data.pool_id,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         repost_post_id: '',
         transaction_post_id: '',
         type: 'repost',
@@ -91,6 +106,7 @@ const parseTxRes: TransactionResponseParser<RepostResponse> = async (_, txRes, u
         type: 'buy',
         address: user.wallet,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         create_at: new Date()
     }
     const accessRes = await fetch(`${API_HOST}${REPOST_ACCESS_MUTATEDB}`, {

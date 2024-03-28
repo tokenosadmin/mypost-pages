@@ -14,7 +14,7 @@ export default async function handler(
     // }
     let result;
     try {
-        let followers: FollowData[] = await prisma.$queryRaw`select * from "Follow" f
+        let followers: FollowData[] = await prisma.$queryRaw`select * from test.Follow f
         where f.following = ${ req.body.following} and f.follower = ${req.body.follower} and f.status=true order by f.Create_at desc`
         console.log('mutate follow db ' + JSON.stringify(followers))
         if (followers && followers.length > 1) {
@@ -42,6 +42,8 @@ export default async function handler(
                     following_id: req.body.following_id,
                     price: req.body.price,
                     type: req.body.type,
+                    package_id: req.body.package_id,
+                    interval_id: req.body.interval_id,
                     create_at: new Date(),
                     status: true
                 }

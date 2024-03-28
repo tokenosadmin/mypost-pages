@@ -13,7 +13,7 @@ const editor = useEditor({
     content,
     editable: !readOnly, // Set the editable prop based on the readOnly prop
     // ...other options
-    autofocus: 'end',
+    autofocus: true,
     extensions: [
         StarterKit,
         CharacterCount.configure({

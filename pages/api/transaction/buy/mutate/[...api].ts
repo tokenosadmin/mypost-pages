@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -43,10 +43,9 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
         console.log('arguments 1st argument ' + coindata.data[0].coinObjectId + ' ')
         //txb.makeMoveVec({ objects: coinObject })
         txb.moveCall({
-            target: `${MYPOST_MOVE_PACKAGE_ID}::transaction::buy`,
+            target: `${MYPOST_MOVE_PACKAGE_ID}::post::buy`,
             arguments: [
                 txb.object(coindata.data[0].coinObjectId),
-                txb.pure.address(wallet),
                 txb.pure(body.transaction_digest),
                 txb.object(body.pool),
                 txb.object('0x6')
@@ -91,6 +90,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (req, txRes,
         type: 'buy',
         address: accessBought.buyer,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         create_at: new Date()
     }
     //console.log('in buy mutate ' + JSON.stringify(accessBoughtBody))

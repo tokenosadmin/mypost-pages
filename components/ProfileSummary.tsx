@@ -187,6 +187,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
             keyPair: localSession.ephemeralKeyPair,
             protocol_destination: user.wallet,
             global: followermeta.global_id,
+            interval: followermeta.interval_id,
             my_profile: followermeta.profile_id,
             following_pool: followingmeta.profile_pool_id,
             follower_pool: followermeta.profile_pool_id
@@ -218,7 +219,6 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
                 price: pool?.data?.content?.fields.price,
                 budget: pool?.data?.content?.fields.price,
                 coin_count: balance.coinObjectCount.toString(),
-                protocol_destination: user.wallet,
                 global: followermeta.global_id,
                 my_profile: followermeta.profile_id,
                 following_pool: followingmeta.profile_pool_id,

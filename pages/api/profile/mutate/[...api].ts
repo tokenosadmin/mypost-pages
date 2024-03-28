@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST, INTERVAL_OBJECT_ID } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import prisma from "@/lib/prisma";
@@ -40,6 +40,7 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
                 txb.pure(body.bio),
                 txb.pure(body.avatar),
                 txb.object(body.global),
+                txb.pure(body.impact),
                 txb.object('0x6')
             ],
         });
@@ -69,6 +70,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, u
     //console.log('profile metadata ' + JSON.stringify(data))
     let body = {
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         profile_id: data.for,
         profile_meta_id: data.id,
         profile_pool_id: data.pool,
@@ -100,6 +102,8 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, u
         following_profile: followEventData.following_profile,
         following_id: followEventData.following_id,
         price: followEventData.price,
+        package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         type: 'follow',
         digest: txRes.digest,
         create_at: new Date()

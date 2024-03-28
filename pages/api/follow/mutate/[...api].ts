@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -44,7 +44,6 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
             target: `${MYPOST_MOVE_PACKAGE_ID}::profile::follow`,
             arguments: [
                 txb.object(coindata.data[0].coinObjectId),
-                txb.pure.address(wallet),
                 txb.object(body.global),
                 txb.object(body.my_profile),
                 txb.object(body.following_pool),
@@ -84,6 +83,8 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (req, txRes,
         following_profile: followEventData.following_profile,
         following_id: followEventData.following_id,
         price: followEventData.price,
+        package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         type: 'follow',
         digest: txRes.digest,
         create_at: new Date()

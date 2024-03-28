@@ -1,9 +1,10 @@
 import React, { Fragment, useState } from "react";
 import { Tab } from '@headlessui/react';
+import { sui } from '@/lib/api/shinami'
 import { Account } from "@/types/auth";
 import { ProfileDB } from "@/types/profile";
 import { useTransactionMutation } from '@/lib/hooks/api';
-import { API_HOST, MYPOST_MOVE_PACKAGE_ID } from "@/lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, MYPOST_MOVE_PACKAGE_ID } from "@/lib/api/move";
 import { TRANSACTION_MUTATEDB_ROUTE } from "@/lib/api/constant";
 import {useRouter} from "next/router";
 import { LoadingDots } from "@/components/icons";
@@ -12,14 +13,15 @@ import { CheckIcon } from '@radix-ui/react-icons';
 import { Drawer } from "vaul";
 import PriceChart from "./PriceChart";
 import Tiptap from "./TipTap";
+import PriceTable from "./PriceTable";
 
 
-export default function CommonStepperPost({accounts, transactionDigest, step, onBackChange, session, paid, metadata, free}
+export default function CommonStepperPost({accounts, transactionDigest, step, onBackChange, session, paid, metadata, free, quantity, impact}
     : 
     {accounts: Account[], step: number, transactionDigest: string,
         onBackChange: (newStep: number) => void, 
         session: any, 
-        paid: string, metadata: ProfileDB, free: string}) {
+        paid: string, metadata: ProfileDB, free: string, quantity: number, impact: number}) {
     const { isLoading, user, localSession } = session;
     const [clicked, setClicked] = useState(false);
     const [checked, setChecked] = useState(true)
@@ -53,12 +55,15 @@ export default function CommonStepperPost({accounts, transactionDigest, step, on
         const enpaid = await encryptRes.json();
         // console.log(enpaid.ciphertext)
         // let text = enpaid.ciphertext
-
+        let balance = await sui.getBalance({owner: user.wallet})
 
         let txmetadata = await transaction({
             keyPair: localSession.ephemeralKeyPair,
             pool: metadata.profile_pool_id,
-            content: enpaid.ciphertext
+            content: enpaid.ciphertext,
+            quantity: quantity.toString(),
+            impact: impact.toString(),
+            coin_count: balance.coinObjectCount.toString(),
         })
 
         let text = free +  '\n' + `https://mypost.money/transaction/${ txmetadata.txDigest }`
@@ -82,6 +87,7 @@ export default function CommonStepperPost({accounts, transactionDigest, step, on
             transaction_id: txmetadata.transaction_id,
             pool_id: txmetadata.pool_id,
             package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+            interval_id: `${INTERVAL_OBJECT_ID}`,
             post_id: tweetRes.data.data.id,
             type: 'post',
             create_at: new Date()
@@ -128,6 +134,8 @@ export default function CommonStepperPost({accounts, transactionDigest, step, on
                    Submit
                 </button>
     }
+    let minimum_price = parseFloat((impact * 100 / quantity).toString()).toFixed(4);
+    let maximum_price = impact * 100 / 1;
 
     return (
     <React.Fragment>
@@ -182,33 +190,42 @@ export default function CommonStepperPost({accounts, transactionDigest, step, on
                 </label>
                 <label className='text-red-500'>*</label>
             </div>
-            <div className="flex mt-4 gap-x-10">
-                <div className="flex gap-x-2">
-                    <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
-                        Price
-                    </label>
-                    <label htmlFor="price" className="text-base font-normal leading-6 text-gray-500">
-                        0
-                    </label>
-                    <label htmlFor="price" className="text-base font-bold leading-6 text-gray-900">
-                        SUI
-                    </label>
+            <div className="flex justify-around  mt-4">
+                <div className="text-base flex gap-x-2">
+                    <span className="font-bold">Total Quantities</span>
+                    <span className="text-sky-400 font-medium">{quantity}</span>
                 </div>
-                {/* <a href='' target='_blank' className='text-sky-500 text-sm underline'>LEARN MORE</a> */}
                 <Drawer.Root>
                     <Drawer.Trigger className=''>
-                    <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
+                        <a className='text-sky-400 text-sm underline'>LEARN MORE</a>
                     </Drawer.Trigger>
                     <Drawer.Portal>
                         <Drawer.Overlay className="fixed inset-0 bg-black/40" />
                         <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
-                            <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 500</div>
-                            <div className='overflow-auto mb-20 mt-5'>
-                                <PriceChart res={[]}/>
+                            <div className='mt-5 text-xl font-semibold'>price = impact * constant / number of available access quantities</div>
+                            <div className='mt-2 text-sm font-normal text-gray-800'><span className="font-semibold">impact</span> = number of followers in socail media / 1000</div>
+                            <div className='mt-2 text-sm font-normal  text-gray-800'><span className="font-semibold">constant</span> is adjustable value between 1 and 100</div>
+                            <div className="flex relative justify-center mt-5 font-bold text-base">
+                                    <div className="px-2">Total Qty</div>
+                                    <div className="px-2">Availabe Qty</div>
+                                    <div className="px-2">Price in SUI</div>
+                                </div>
+                            <div className='overflow-auto mb-20 mt-2'>
+                                <PriceTable impact={impact} qty={quantity}/>
                             </div>
                         </Drawer.Content>
                     </Drawer.Portal>
                 </Drawer.Root>
+            </div>
+            <div className="flex justify-around mt-4">
+                <div>
+                    <div className="tex-base font-bold">Minimum Price</div>
+                    <div className="text-sky-400 font-mediums">{minimum_price}</div>
+                </div>
+                <div>
+                    <div className="tex-base font-bold">Maximum Price</div>
+                    <div className="text-sky-400 font-mediums">{maximum_price}</div>
+                </div>
             </div>
             <div className="flex flex-col flex-1 mt-5">
                 <div className="flex justify-between mt-28 px-4 mb-16">

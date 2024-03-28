@@ -12,7 +12,7 @@ export default async function handler(
     // }
     let result;
     try {
-        result = await prisma.$queryRaw`update "RepostAccess" a
+        result = await prisma.$queryRaw`update test.RepostAccess a
             set status = false
             where a.repost_digest = ${req.body.repost_digest} and a.address=${req.body.address}
             and type = ${req.body.type};`

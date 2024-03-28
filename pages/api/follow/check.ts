@@ -15,7 +15,7 @@ export default async function handler(
     // console.log('in check ' + req.body.transaction_digest)
     try {
         //console.log('in chcek ' + req.body.address)
-        let accesses = await prisma.$queryRaw`SELECT * from "Follow" f
+        let accesses = await prisma.$queryRaw`SELECT * from test.Follow f
         where f.follower=${req.body.follower} and f.following=${req.body.following}
         and f.Status=true and f.Type='follow' ORDER BY f.Create_at DESC`
         res.status(200).json( accesses )

@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST, INTERVAL_OBJECT_ID } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -34,7 +34,8 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
                 txb.pure(body.transaction_digest),
                 txb.pure(body.repost_digest),
                 txb.object(body.pool),
-                txb.object('0x6')
+                txb.object('0x6'),
+                txb.object(body.interval)
             ],
         });
       },
@@ -73,6 +74,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, u
         type: 'sell',
         address: user.wallet,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         create_at: new Date()
     }
     const accessRes = await fetch(`${API_HOST}${REPOST_ACCESS_MUTATEDB}`, {

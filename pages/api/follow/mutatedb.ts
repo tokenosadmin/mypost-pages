@@ -14,8 +14,8 @@ export default async function handler(
     // }
     let result;
     try {
-        let followers: FollowData[] = await prisma.$queryRaw`select * from "Follow" f
-        where f.following = ${ req.body.following} and f.follower = ${req.body.follower} and f.status=true order by f.Create_at desc`
+        let followers: FollowData[] = await prisma.$queryRaw`select * from test.Follow f
+        where f.following = ${ req.body.following} and f.follower = ${req.body.follower} and f.status=true order by f.create_at desc`
         // const follow: FollowData | null = await prisma.follow.findUnique({
         //     where: {
         //         // follower_following: {
@@ -55,6 +55,8 @@ export default async function handler(
                     following_profile: req.body.following_profile,
                     following_id: req.body.following_id,
                     price: req.body.price,
+                    package_id: req.body.package_id,
+                    interval_id: req.body.interval_id,
                     type: req.body.type,
                     create_at: new Date(),
                     status: true

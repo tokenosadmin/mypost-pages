@@ -273,7 +273,7 @@ module mypost::reply {
             }
         );
         object_table::add(&mut pool.accessors, sender(ctx), access);
-                // update number of bought
+        // update number of bought
         pool.number_of_bought = pool.number_of_bought + 1;
         // update available_quantity
         pool.available_quantity = pool.quantity - 1;

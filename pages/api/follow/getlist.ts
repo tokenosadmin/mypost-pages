@@ -12,7 +12,7 @@ export default async function handler(
         try {
             //console.log('in transaction list ' + req.body.slug)
             let transactions = await prisma.$queryRaw`select * 
-            from "Follow" f
+            from test.Follow f
             where f.Following = ${req.body.slug} order by f.Create_at desc limit ${pageSzie} offset ${offset};`
             
             //console.log('in get list' + JSON.stringify(transactions))

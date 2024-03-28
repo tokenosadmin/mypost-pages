@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { AccessDB, TransactionDB } from "@/types/transaction";
 import { useBuyMutation, useSellMutation } from '@/lib/hooks/api';
 import { ACCESS_CHECK_ROUTE, ACCESS_HISTORY_LIST_ROUTE } from '@/lib/api/constant';
-import { API_HOST } from '@/lib/api/move';
+import { API_HOST, INTERVAL_OBJECT_ID } from '@/lib/api/move';
 import { SUI_MIST } from '@/lib/constant';
 import axios from "axios";
 import QRCode from "react-qr-code";
@@ -110,7 +110,6 @@ export default function TransactionButton (
             price: poolData?.data?.content?.fields.price,
             budget: poolData?.data?.content?.fields.price,
             coin_count: balance.coinObjectCount.toString(),
-            protocol_destination: user.wallet,
             transaction_digest: tx.digest,
             pool: tx.pool_id
         })
@@ -158,7 +157,8 @@ export default function TransactionButton (
             keyPair: localSession.ephemeralKeyPair,
             protocol_destination: user.wallet,
             transaction_digest: tx.digest,
-            pool: tx.pool_id
+            pool: tx.pool_id,
+            interval: `${INTERVAL_OBJECT_ID}`
         })
         console.log('in sell ' + JSON.stringify(sellMeta))
         let data: any = await sui.getObject({

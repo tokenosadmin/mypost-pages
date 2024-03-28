@@ -24,7 +24,8 @@ export default async function handler(
                 price,
                 type,
                 address,     
-                package_id,   
+                package_id,
+                interval_id,   
                 create_at,
             } = req.body;
             console.log('in access save or update ' + JSON.stringify(req.body))
@@ -46,7 +47,8 @@ export default async function handler(
                   price,
                   type,
                   address,     
-                  package_id,   
+                  package_id,  
+                  interval_id,
                   create_at,
                 },
                 create: {
@@ -60,7 +62,8 @@ export default async function handler(
                   type,
                   price,
                   address,     
-                  package_id,   
+                  package_id,  
+                  interval_id, 
                   create_at,
                 },
               });

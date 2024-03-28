@@ -19,7 +19,7 @@ export default async function handler(
     try {
         let accounts = await prisma.$queryRaw`select u.email, u.image, a.id as "AccountId", a.type,
         a.provider, a.status 
-        from "User" u, "Account" a
+        from test.User u, test.Account a
         where a."userId" = u.id and u.email = ${email} and a.status = true;
         `
         //const accounts: Account[] = await prisma.account.findMany();

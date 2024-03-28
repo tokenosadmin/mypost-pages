@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -21,9 +21,6 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
   
     console.log("Preparing create buy tx for zkLogin wallet", wallet);
 
-    let coindata = await sui.getCoins({owner: wallet})
-
- 
     const gaslessTxBytes = await buildGaslessTransactionBytes({
       sui,
       build: async (txb) => {
@@ -32,7 +29,6 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
             target: `${MYPOST_MOVE_PACKAGE_ID}::profile::unfollow`,
             arguments: [
                 txb.object(body.global),
-                txb.pure.address(body.protocol_destination),
                 txb.object(body.my_profile),
                 txb.object(body.following_pool),
                 txb.object(body.follower_pool),
@@ -71,6 +67,8 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (req, txRes,
         following_profile: followEventData.following_profile,
         following_id: followEventData.following_id,
         price: followEventData.price,
+        package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         type: 'unfollow',
         digest: txRes.digest,
         create_at: new Date()

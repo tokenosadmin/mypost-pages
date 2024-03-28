@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, GLOBAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -20,25 +20,41 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
     if (error) throw new InvalidRequest(error.message);
   
     console.log("Preparing create tx for zkLogin wallet", wallet);
+
+    let coindata = await sui.getCoins({owner: wallet})
   
     const gaslessTxBytes = await buildGaslessTransactionBytes({
       sui,
       build: async (txb) => {
+        if (parseInt(body.coin_count) > 1) {
+            let len = coindata.data.length;
+            let i = 1;
+            let base = coindata.data[0].coinObjectId;
+            while (i < len) {
+                let tobeMerged = coindata.data[i].coinObjectId;
+                txb.mergeCoins(txb.object(base), [txb.object(tobeMerged)]);
+                i = i + 1;   
+            }
+        }
+
+        console.log('arguments 1st argument ' + coindata.data[0].coinObjectId + ' ')
         // Source code for this example Move function:
         // https://github.com/shinamicorp/shinami-typescript-sdk/blob/90f19396df9baadd71704a0c752f759c8e7088b4/move_example/sources/math.move#L13
         txb.moveCall({
-            target: `${MYPOST_MOVE_PACKAGE_ID}::transaction::create`,
+            target: `${MYPOST_MOVE_PACKAGE_ID}::post::create`,
             arguments: [
                 txb.object(body.pool),
                 txb.pure(body.content),
-                txb.pure.u64(500),
+                txb.pure.u64(body.impact),
+                txb.pure.u64(body.quantity),
+                txb.object(coindata.data[0].coinObjectId),
                 txb.pure('new transction'),
                 txb.object('0x6')
             ],
         });
       },
     });
-    return { gaslessTxBytes, gasBudget: 100_000_000 };
+    return { gaslessTxBytes, gasBudget: 200_000_000 };
 };
 
 const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, user) => {
@@ -69,6 +85,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, u
         transaction_id: data.transaction_id,
         pool_id: data.pool_id,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         post_id: '',
         type: 'post',
         create_at: new Date()
@@ -116,6 +133,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, u
         price: accessBought.price,
         type: 'buy',
         address: user.wallet,
+        interval_id: `${INTERVAL_OBJECT_ID}`,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
         create_at: new Date()
     }

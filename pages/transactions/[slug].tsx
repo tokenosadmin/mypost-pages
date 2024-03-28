@@ -51,17 +51,17 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     }
 
 
-    return { props: { accounts, metadata } };
+    return { props: { accounts, metadata, no_of_followers } };
 }
 
-function Transactions({session, accounts, metadata } : {session: any, accounts: Account[], metadata: ProfileDB}) {
+function Transactions({session, accounts, metadata, no_of_followers } : {session: any, accounts: Account[], metadata: ProfileDB, no_of_followers: number}) {
     const { isLoading, user, localSession } = session;
     const [step, setStep] = useState(1)
     const [summary, setSummary] = React.useState('summary');
     const [free, setFree] = React.useState('');
     const [digest, setDigest] = React.useState('');
     const [paid, setPaid] = React.useState('');
-    const [price, setPrice] = React.useState(1);
+    const [quantity, setQuantity] = React.useState(1000);
     const accountSession = useSession();
     let email = accountSession.data?.user.email;
 
@@ -102,9 +102,17 @@ function Transactions({session, accounts, metadata } : {session: any, accounts: 
     const handleSummaryChange = (newSummary: string) => {
         setSummary(newSummary)
     }
-    const handlePrice = (event: any) => {
-        setPrice(event.target.value)
+
+    const handleQuantityChange = (quantity: number) => {
+        setQuantity(quantity)
     }
+
+    //let quantity = 10000;
+    let impact = 1;
+    if (no_of_followers && no_of_followers > 1000) {
+        impact = no_of_followers/1000
+    }
+    //console.log('in transaction slug ' + no_of_followers)
 
     let stepper = (
         <TransactionStepperPublic summary={summary} handleSummary={handleSummaryChange} 
@@ -115,7 +123,7 @@ function Transactions({session, accounts, metadata } : {session: any, accounts: 
         stepper = (
         <TransactionStepperPaid paid={paid} onPaidChange={handlePaiChange} 
         step={step} free={free} onBackChange={handleBack} 
-        onPaidNextChange={onPaidNextChange}/>
+        onPaidNextChange={onPaidNextChange} quantity={quantity} impact={impact} onQuantityChange={handleQuantityChange}/>
         )
     }
     if (step == 3) {
@@ -124,7 +132,7 @@ function Transactions({session, accounts, metadata } : {session: any, accounts: 
             step={step} onBackChange={handleBack} 
             summary={summary} digest={digest} 
             session={session} paid={paid} 
-            metadata={metadata} free={free}/>
+            metadata={metadata} free={free} quantity={quantity} impact={impact}/>
         )
     }
 

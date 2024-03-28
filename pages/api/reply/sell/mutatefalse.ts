@@ -12,8 +12,8 @@ export default async function handler(
     // }
     let result;
     try {
-        result = await prisma.$queryRaw`update "Access" a
-            set status = false
+        result = await prisma.$queryRaw`update test.Access a
+            set a.status = false
             where a.transaction_digest = ${req.body.transaction_digest} and a.address=${req.body.address}
             and type = ${req.body.type};`
             

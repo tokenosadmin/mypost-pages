@@ -31,7 +31,8 @@ export default async function handler(
                     profile_id: req.body.profile_id,
                     profile_meta_id: req.body.profile_meta_id,
                     profile_pool_id: req.body.profile_pool_id,
-                    global_id: req.body.global_id
+                    global_id: req.body.global_id,
+                    interval_id: req.body.interval_id,
                 }
             })
         } else {
@@ -43,6 +44,7 @@ export default async function handler(
                     profile_meta_id: req.body.profile_meta_id,
                     profile_pool_id: req.body.profile_pool_id,
                     global_id: req.body.global_id,
+                    interval_id: req.body.interval_id,
                     address: req.body.address,
                     create_at: new Date()
                 }

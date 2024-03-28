@@ -11,7 +11,7 @@ export default async function handler(
 
         try {
             //console.log(req.body.slug)
-            let followings = await prisma.$queryRaw`select * from "Follow" f
+            let followings = await prisma.$queryRaw`select * from test.Follow f
             where f.follower = ${req.body.slug} and f.status=true order by f.Create_at desc limit ${pageSzie} offset ${offset};`
             
             //console.log('in get list' + JSON.stringify(followings))

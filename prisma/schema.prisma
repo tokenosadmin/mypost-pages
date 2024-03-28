@@ -6,10 +6,8 @@ generator client {
 }
 
 datasource db {
-  provider          = "postgresql"
-  url               = env("POSTGRES_PRISMA_URL") // uses connection pooling
-  directUrl         = env("POSTGRES_URL_NON_POOLING") // uses a direct connection
-  shadowDatabaseUrl = env("POSTGRES_URL_NON_POOLING") // used for migrations
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 model Points {
@@ -43,6 +41,8 @@ model Follow {
   follower_profile  String
   price             String
   type              String
+  package_id        String
+  interval_id       String
   create_at         DateTime
   status            Boolean @default(true)
 }
@@ -60,6 +60,7 @@ model RepostAccess {
   type                 String 
   address              String
   package_id           String
+  interval_id          String
   create_at            DateTime
   status               Boolean @default(true)         
 }
@@ -77,6 +78,7 @@ model ReplyAccess {
   type                 String 
   address              String
   package_id           String
+  interval_id          String
   create_at            DateTime
   status               Boolean @default(true)         
 }
@@ -93,6 +95,7 @@ model Access {
   type                 String 
   address              String
   package_id           String
+  interval_id          String
   create_at            DateTime
   status               Boolean @default(true)         
 }
@@ -107,6 +110,7 @@ model Repost {
   repost_id             String  @unique
   pool_id              String  @unique
   package_id           String
+  interval_id          String
   repost_post_id        String
   transaction_post_id  String
   type                 String
@@ -123,6 +127,7 @@ model Reply {
   reply_id             String  @unique
   pool_id              String  @unique
   package_id           String
+  interval_id       String
   reply_post_id        String
   transaction_post_id  String
   type                 String
@@ -139,6 +144,7 @@ model Transaction {
   transaction_id   String  @unique
   pool_id          String  @unique
   package_id       String
+  interval_id      String
   post_id          String
   type             String
   create_at        DateTime
@@ -154,6 +160,7 @@ model Profile {
   profile_meta_id   String
   global_id         String
   package_id        String
+  interval_id       String
   create_at         DateTime       
 }
 

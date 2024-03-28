@@ -13,8 +13,8 @@ export default async function handler(
             //console.log('in transaction list ' + req.body.slug)
             let transactions = await prisma.$queryRaw`select t.id, t.Digest, t.Summary, t.Public_content, t.Address, 
             t.Profile_id, t.Create_at, t.Transaction_id, t.Pool_id, t.address, t.Package_id 
-            from "Transaction" t
-            order by t.Create_at desc limit ${pageSzie} offset ${offset};`
+            from test.Transaction t
+            order by t.create_at desc limit ${pageSzie} offset ${offset};`
             
             //console.log('in get list' + JSON.stringify(transactions))
 

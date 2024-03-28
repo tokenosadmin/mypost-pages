@@ -53,6 +53,14 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     })
     const accounts: Account[] = await accountsdb.json()
 
+    let no_of_followers = 1
+
+    for (let i = 0; i < accounts.length; i++) {
+        if (accounts[i].no_of_followers) {
+            no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+        }
+    }
+
     // if (metadata && metadata.profile_id && accounts.length > 0) {
     //     return {
     //         redirect: {
@@ -61,10 +69,11 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     //         },
     //     }
     // }
-    return { props: { accounts, metadata, redirectTo} };
+    return { props: { accounts, metadata, redirectTo, no_of_followers} };
 }
 
-function NewAccount ({session, metadata, accounts, redirectTo} : { metadata: ProfileDB, session: any, accounts: Account[], redirectTo: string}) {
+function NewAccount ({session, metadata, accounts, redirectTo, no_of_followers} : { metadata: ProfileDB, session: any, 
+    accounts: Account[], redirectTo: string, no_of_followers: number}) {
     const { isLoading, user, localSession } = session;
 
     const [data, setData] = useState<Account[]>([])
@@ -79,6 +88,10 @@ function NewAccount ({session, metadata, accounts, redirectTo} : { metadata: Pro
     let image = "https://abs.twimg.com/sticky/default_profile_images/default_profile.png";
     if (accounts && accounts.length > 0) {
         image = accounts[0].image as string
+    }
+    let impact = 1;
+    if (no_of_followers && no_of_followers > 1000) {
+        impact = no_of_followers/1000
     }
     let username = 'mm'
     if(accounts && accounts.length > 0) {
@@ -135,9 +148,10 @@ function NewAccount ({session, metadata, accounts, redirectTo} : { metadata: Pro
         } else {
             const result = await profile({
                 name: username,
-                bio: '',
+                bio: 'test bio test bio test bio test bio test bio test bio',
                 avatar: image,
                 global: `${GLOBAL_OBJECT_ID}`,
+                impact: impact + '',
                 keyPair: localSession.ephemeralKeyPair,
             });
             const inviteRes = await fetch(`${API_HOST}${INVITE_CREATE}`, {
