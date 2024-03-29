@@ -18,6 +18,7 @@ import * as Toast from '@radix-ui/react-toast';
 import ProfileTooltip from './ProfileTooltip';
 import PriceChart from './PriceChart';
 import { ArrowTopRightIcon } from '@radix-ui/react-icons';
+import PriceProfile from './PriceProfile';
 
 
 export default function ProfileSummary({ followingmeta, accounts, session ,slug ,res}: 
@@ -46,6 +47,8 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
     let avatar = ''
     let username = ''
     let bio = ''
+    let impact = ''
+    let coefficient = ''
     if (pool) {
         followers = pool?.data?.content?.fields?.no_of_followers
         followings = pool?.data?.content?.fields?.no_of_followings
@@ -53,6 +56,8 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
         if (price) {
             price = (parseInt(price) / SUI_MIST).toFixed(4)
         }
+        impact = pool?.data?.content?.fields?.param?.fields.impact
+        coefficient = pool?.data?.content?.fields?.param?.fields.coefficient
     }
 
     if (followingProfile) {
@@ -420,11 +425,17 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
                         <Drawer.Portal>
                             <Drawer.Overlay className="fixed inset-0 bg-black/40" />
                             <Drawer.Content className="bg-zinc-100 flex flex-col text-center rounded-t-[10px] h-[60%] mt-24 fixed bottom-0 left-0 right-0">
-                                <div className='mt-5 text-lg font-semibold'>price = (number of bought) ² / 5000</div>
-                                <div className='overflow-auto mb-20 mt-5'>
-                                    <PriceChart res={res}/>
+                            <div className='mt-5 text-xl font-semibold'>price = followers ² / impact * constant </div>
+                            <div className='mt-2 text-sm font-normal text-gray-800'><span className="font-semibold">impact</span> = number of followers in socail media / 1000</div>
+                            <div className='mt-2 text-sm font-normal  text-gray-800'><span className="font-semibold">constant</span> is adjustable value between 1 and 100</div>
+                            <div className="flex relative justify-center mt-5 font-bold text-base">
+                                    <div className="px-2">Followers</div>
+                                    <div className="px-2">Price in SUI</div>
                                 </div>
-                            </Drawer.Content>
+                            <div className='overflow-auto mb-20 mt-2'>
+                                <PriceProfile impact={impact} coefficient={coefficient}/>
+                            </div>
+                        </Drawer.Content>
                         </Drawer.Portal>
                     </Drawer.Root>
                 </div>

@@ -193,7 +193,7 @@ export default function TransactionButton (
     if (bought) {
         //console.log('in transaction button bought ' + bought)
         return (
-            <div className='flex gap-x-2 justify-between mt-2'>
+            <div className='flex gap-x-2 justify-between mt-4'>
                 <button className='bg-sky-400 rounded-3xl px-2 hover:bg-sky-800' onClick={handleRepost}>
                     <span className='text-center text-white text-normal font-semibold leading-relaxed px-2 py-2 '>Repost</span>
                 </button>
