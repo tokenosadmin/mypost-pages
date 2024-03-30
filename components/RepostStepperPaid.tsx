@@ -4,11 +4,13 @@ import CommonStepperPaid from './CommonStepperPaid';
 import RepostContentHeader from './RepostContentHeader';
 
 
-export default function RepostStepperPaid({paid, onPaidChange, step, onBackChange, onPaidNextChange, free, digest}
+export default function RepostStepperPaid({paid, onPaidChange, step, onBackChange, onPaidNextChange, free, digest,
+    quantity, impact, onQuantityChange}
      : {paid: string, onPaidChange: (newPaid: any) => void, 
         step: number, onBackChange: (newStep: number) => void
         onPaidNextChange: (newDigest: string, newStep: number) => void
-        free: string, digest: string
+        free: string, digest: string, quantity: number, impact: number,
+        onQuantityChange: (newQuantity: number) => void
     }) {
 
     return (
@@ -17,7 +19,8 @@ export default function RepostStepperPaid({paid, onPaidChange, step, onBackChang
             <div className="flex flex-col flex-1">
                 <RepostContentHeader digest={digest}/>
                 <CommonStepperPaid paid={paid} onPaidChange={onPaidChange} step={step} 
-                onBackChange={onBackChange} onPaidNextChange={onPaidNextChange} free={free}/>
+                onBackChange={onBackChange} onPaidNextChange={onPaidNextChange} free={free}
+                quantity={quantity} impact={impact} onQuantityChange={onQuantityChange}/>
             </div>
         </div>
     )

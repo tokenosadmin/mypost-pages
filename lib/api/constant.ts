@@ -132,3 +132,9 @@ export const INVITE_CREATE_ADMIN = '/api/invite/admin'
 export const INVITE_CREATE = '/api/invite/check'
 
 export const DATABASE_NAME = 'test'
+
+export const FOLLOWERS_COEFFICIENT = 1000;
+
+export const MAXIMUM_PRICE_COEFFICIENT = 100;
+
+export const MAXIMU_QUANTITY = 10000;

@@ -5,13 +5,12 @@ import { Account } from "@/types/auth";
 import { ProfileDB } from "@/types/profile";
 import { useTransactionMutation } from '@/lib/hooks/api';
 import { API_HOST, INTERVAL_OBJECT_ID, MYPOST_MOVE_PACKAGE_ID } from "@/lib/api/move";
-import { TRANSACTION_MUTATEDB_ROUTE } from "@/lib/api/constant";
+import { MAXIMUM_PRICE_COEFFICIENT, TRANSACTION_MUTATEDB_ROUTE } from "@/lib/api/constant";
 import {useRouter} from "next/router";
 import { LoadingDots } from "@/components/icons";
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import { Drawer } from "vaul";
-import PriceChart from "./PriceChart";
 import Tiptap from "./TipTap";
 import PriceTable from "./PriceTable";
 
@@ -134,8 +133,8 @@ export default function CommonStepperPost({accounts, transactionDigest, step, on
                    Submit
                 </button>
     }
-    let minimum_price = parseFloat((impact * 100 / quantity).toString()).toFixed(4);
-    let maximum_price = impact * 100 / 1;
+    let minimum_price = parseFloat((impact * MAXIMUM_PRICE_COEFFICIENT / quantity).toString()).toFixed(4);
+    let maximum_price = impact * MAXIMUM_PRICE_COEFFICIENT / 1;
 
     return (
     <React.Fragment>

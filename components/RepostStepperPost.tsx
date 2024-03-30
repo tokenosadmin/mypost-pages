@@ -8,13 +8,14 @@ import CommonStepperRepost from './CommonStepperRepost';
 
 
 export default function RepostStepperPost({accounts, step, onBackChange, summary, digest, transactionDigest, 
-    session, paid, metadata, free, tx }
+    session, paid, metadata, free, tx, quantity, impact}
     : 
     {accounts: Account[], step: number, 
         onBackChange: (newStep: number) => void, 
         summary: string, digest: string, transactionDigest: string,
         session: any, 
-        paid: string, metadata: ProfileDB, free: string, tx: TransactionDBList }) {
+        paid: string, metadata: ProfileDB, free: string, tx: TransactionDBList 
+        quantity: number, impact: number }) {
     const { isLoading, user, localSession } = session;
 
 
@@ -23,7 +24,7 @@ export default function RepostStepperPost({accounts, step, onBackChange, summary
             <StepperPreview/>
             <RepostContentHeader digest={digest}/>
             <CommonStepperRepost accounts={accounts} digest={digest} transactionDigest={transactionDigest} step={step} 
-            onBackChange={onBackChange} session={session} paid={paid} metadata={metadata} free={free} tx={tx}/>
+            onBackChange={onBackChange} session={session} paid={paid} metadata={metadata} free={free} tx={tx} impact={impact} quantity={quantity}/>
     </div>
 
     )

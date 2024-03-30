@@ -1,10 +1,9 @@
 import React, { useState } from "react";
-import PriceTooltip from './PriceTooltip';
 import { Drawer } from "vaul";
-import PriceChart from "./PriceChart";
 import TipTap from "./TipTap";
 import * as Slider from '@radix-ui/react-slider';
 import PriceTable from "./PriceTable";
+import { MAXIMUM_PRICE_COEFFICIENT } from "@/lib/api/constant";
 // import Tiptap2 from "./TipTap2";
 
 
@@ -38,8 +37,8 @@ export default function CommonStepperPaid({paid, onPaidChange, step, onBackChang
             </button>
     }
     
-    let minimum_price = parseFloat((impact * 100 / quantity).toString()).toFixed(4);
-    let maximum_price = impact * 100 / 1;
+    let minimum_price = parseFloat((impact * MAXIMUM_PRICE_COEFFICIENT / quantity).toString()).toFixed(4);
+    let maximum_price = impact * MAXIMUM_PRICE_COEFFICIENT / 1;
     return (
         <React.Fragment>
             <div className='flex gap-x-2 mt-2'>

@@ -4,7 +4,7 @@ import Nav from '@/components/Nav';
 import { ProfileDB } from "@/types/profile";
 import { useRouter } from 'next/navigation'
 import { GetServerSideProps } from 'next';
-import { ACCOUNT_LIST_ROUTE, PROFILE_GET_ROUTE, TRANSACTION_MUTATEDB_ROUTE } from '@/lib/api/constant';
+import { ACCOUNT_LIST_ROUTE, FOLLOWERS_COEFFICIENT, MAXIMU_QUANTITY, PROFILE_GET_ROUTE, TRANSACTION_MUTATEDB_ROUTE } from '@/lib/api/constant';
 import { API_HOST } from '@/lib/api/move';
 import { Account } from "@/types/auth";
 import TransactionStepperPublic from '@/components/TransactionStepperPublic';
@@ -61,7 +61,7 @@ function Transactions({session, accounts, metadata, no_of_followers } : {session
     const [free, setFree] = React.useState('');
     const [digest, setDigest] = React.useState('');
     const [paid, setPaid] = React.useState('');
-    const [quantity, setQuantity] = React.useState(1000);
+    const [quantity, setQuantity] = React.useState(MAXIMU_QUANTITY);
     const accountSession = useSession();
     let email = accountSession.data?.user.email;
 
@@ -109,8 +109,8 @@ function Transactions({session, accounts, metadata, no_of_followers } : {session
 
     //let quantity = 10000;
     let impact = 1;
-    if (no_of_followers && no_of_followers > 1000) {
-        impact = no_of_followers/1000
+    if (no_of_followers && no_of_followers > FOLLOWERS_COEFFICIENT) {
+        impact = no_of_followers/FOLLOWERS_COEFFICIENT
     }
     //console.log('in transaction slug ' + no_of_followers)
 

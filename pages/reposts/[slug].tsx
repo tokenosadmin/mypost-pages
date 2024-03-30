@@ -4,7 +4,7 @@ import Nav from '@/components/Nav';
 import { ProfileDB } from "@/types/profile";
 import { useRouter } from 'next/navigation'
 import { GetServerSideProps } from 'next';
-import { ACCOUNT_LIST_ROUTE, PROFILE_GET_ROUTE, TRANSACTION_GET, TRANSACTION_MUTATEDB_ROUTE } from '@/lib/api/constant';
+import { ACCOUNT_LIST_ROUTE, FOLLOWERS_COEFFICIENT, MAXIMU_QUANTITY, PROFILE_GET_ROUTE, TRANSACTION_GET, TRANSACTION_MUTATEDB_ROUTE } from '@/lib/api/constant';
 import { API_HOST } from '@/lib/api/move';
 import { Account } from "@/types/auth";
 import { useSession } from 'next-auth/react';
@@ -70,20 +70,19 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
     //console.log(JSON.stringify(metadata))
 
-    return { props: { accounts, metadata, digest, tx } };
+    return { props: { accounts, metadata, digest, tx, no_of_followers } };
 }
 
-function Reposts({ session, accounts, metadata, digest, tx } 
+function Reposts({ session, accounts, metadata, digest, tx, no_of_followers} 
     :
-    {session: any, accounts: Account[], metadata: ProfileDB, digest: string, tx: TransactionDBList, type: string}) {
+    {session: any, accounts: Account[], metadata: ProfileDB, digest: string, tx: TransactionDBList, type: string, no_of_followers: number}) {
     const { isLoading, user, localSession } = session;
     const [step, setStep] = useState(1)
     const [summary, setSummary] = React.useState('summary');
     const [free, setFree] = React.useState('');
     const [transactionDigest, setTransactionDigest] = React.useState('');
     const [paid, setPaid] = React.useState('');
-    const [price, setPrice] = React.useState(1);
-    const accountSession = useSession();
+    const [quantity, setQuantity] = React.useState(MAXIMU_QUANTITY);
 
     const handleFreeChange = (newFree: string, limit: number) => {
         // console.log(event)
@@ -116,8 +115,14 @@ function Reposts({ session, accounts, metadata, digest, tx }
     const handleSummaryChange = (newSummary: string) => {
         setSummary(newSummary)
     }
-    const handlePrice = (event: any) => {
-        setPrice(event.target.value)
+
+    const handleQuantityChange = (quantity: number) => {
+        setQuantity(quantity)
+    }
+
+    let impact = 1;
+    if (no_of_followers && no_of_followers > FOLLOWERS_COEFFICIENT) {
+        impact = no_of_followers/FOLLOWERS_COEFFICIENT
     }
 
     let stepper = (
@@ -128,7 +133,8 @@ function Reposts({ session, accounts, metadata, digest, tx }
         stepper = (
             <RepostStepperPaid paid={paid} onPaidChange={handlePaiChange} 
             step={step} free={free} onBackChange={handleBack} 
-            onPaidNextChange={onPaidNextChange} digest={digest}/>
+            onPaidNextChange={onPaidNextChange} digest={digest}
+            quantity={quantity} impact={impact} onQuantityChange={handleQuantityChange}/>
         )
     }
     if (step == 3) {
@@ -137,7 +143,7 @@ function Reposts({ session, accounts, metadata, digest, tx }
             step={step} onBackChange={handleBack} 
             summary={summary} digest={digest} transactionDigest={transactionDigest}
             session={session} paid={paid} 
-            metadata={metadata} free={free} tx={tx} />
+            metadata={metadata} free={free} tx={tx} quantity={quantity} impact={impact}/>
         )
     }
 
