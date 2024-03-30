@@ -12,13 +12,24 @@ import { ClipboardDocumentIcon } from "@heroicons/react/24/outline";
 
 export default function TransactionItem({t, onLoadingChange} : {t: TransactionDBList, onLoadingChange: (loading: boolean) => void}) {
     const router = useRouter()
-    let timestamp = <time>{t.create_at.toString().substring(0,10)}</time>;
+    
     const [pool, setPool] = useState<any>()
     const [open, setOpen] = useState(false);
     const timerRef = React.useRef(0);
     let price = pool?.data?.content?.fields?.price;
     if (price > 0) {
       price = (price / SUI_MIST).toFixed(4)
+    }
+
+    let timestamp = <time>{t.create_at.toString().substring(0,10)}</time>;
+
+    let numberofBought = pool?.data?.content?.fields.number_of_bought
+    let available_qty = pool?.data?.content?.fields.available_quantity
+    let currentPrice = ''
+    let _currentPrice = pool?.data?.content?.fields.price
+    if (_currentPrice) {
+        let price = parseInt(_currentPrice)
+        currentPrice = ( price / SUI_MIST).toFixed(4)
     }
 
     useEffect(() => {
@@ -83,24 +94,25 @@ export default function TransactionItem({t, onLoadingChange} : {t: TransactionDB
                 <Toast.Viewport />
               </Toast.Provider> */}
             </div>
-            <div className='text-sm leading-relaxed text-gray-900 mt-2 break-all truncate'>
+            <div className='text-sm leading-relaxed text-gray-900 mt-2 break-all w-screen truncate'>
               {t.public_content}
             </div>
-            <div className="flex flex-1 gap-x-4">
-              {/* <p className="text-sm leading-6 text-gray-900">{t.account}</p> */}
-                <p className="mt-1 text-xs leading-5 text-gray-500">
-                  created {timestamp}
-                  {/* submitted <time dateTime={t.create_at}>{t.create_at}</time> */}
-                </p>
-                <div className="mt-1 text-xs leading-5 text-sky-500 flex items-center gap-x-1">
-                    {pool?.data?.content?.fields?.no_of_accessors}
-                    <span className="text-xs leading-5 text-gray-500">bought</span>
-                </div>
-                <div className="mt-1 text-xs leading-5 text-gray-500 flex items-center gap-x-1">
-                    <Image src='/images/sui.png' alt='WW' width={20} height={20} className=''/>
-                    <span className='text-center text-sky-500 text-xs leading-relaxed'>{price}</span>
-                    
-                </div>
+            <div className='flex items-center flex-1 gap-x-4'>
+              <div className='text-sm text-gray-500' >
+                  {timestamp}
+              </div>
+              <div className='flex gap-x-2 mx-1 items-center'>
+                      <div className='text-sky-500 text-sm font-medium leading-relaxed'>{numberofBought}</div>
+                      <div className='text-sm font-semibold leading-relaxed text-gray-400'>bought</div>
+              </div>
+              <div className='flex gap-x-2 mx-1 items-center'>
+                      <div className='text-sky-500 text-sm font-medium leading-relaxed'>{available_qty}</div>
+                      <div className='text-sm font-semibold leading-relaxed text-gray-400'>left</div>
+              </div>
+              <div className='bg-white rounded-3xl flex items-center px-2 gap-x-2'>
+                  <Image src='/images/sui.png' alt='WW' width={25} height={25} className='py-1'/>
+                  <span className='text-center text-sky-500 text-sm font-medium leading-relaxed'>{currentPrice}</span>
+              </div>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-x-4">

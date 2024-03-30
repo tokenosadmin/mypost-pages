@@ -18,7 +18,9 @@ export default function RepostPostDisplay ({txprofile, tx}
     const [txPoolData, setTxPoolData] = useState<any>()
     const [loading, setLoaiding] = useState(true);
     const router = useRouter();
-    let txNumberofBought = txPoolData?.data?.content?.fields.no_of_accessors
+    let timestamp = <time>{tx.create_at?.toString().substring(0,10)}</time>;
+    let txNumberofBought = txPoolData?.data?.content?.fields.number_of_bought
+    let available_qty = txPoolData?.data?.content?.fields.available_quantity
     let _currentTxPrice = txPoolData?.data?.content?.fields.price
     let currentTxPrice = ''
     if (_currentTxPrice) {
@@ -99,13 +101,30 @@ export default function RepostPostDisplay ({txprofile, tx}
             <div className='mt-2 truncate'>
                 {tx.public_content}
             </div>
-            <div className='flex items-center justify-between'>
+            {/* <div className='flex items-center justify-between'>
                 <div className='mt-2 text-xs text-gray-500' >
                     created at <time>{tx.create_at?.toString().substring(0,10)}</time>
                 </div>
                 <div className='flex gap-x-2 mx-1 items-center'>
                         <div className='text-sky-500 text-base font-medium leading-relaxed'>{txNumberofBought}</div>
                         <div className='text-base font-semibold leading-relaxed text-gray-400'>bought</div>
+                </div>
+                <div className='bg-white rounded-3xl flex items-center px-2 gap-x-2'>
+                    <Image src='/images/sui.png' alt='WW' width={25} height={25} className='py-1'/>
+                    <span className='text-center text-sky-500 text-base font-medium leading-relaxed'>{currentTxPrice}</span>
+                </div>
+            </div> */}
+            <div className='flex items-center justify-between'>
+                <div className='text-sm text-gray-500' >
+                    {timestamp}
+                </div>
+                <div className='flex gap-x-2 mx-1 items-center'>
+                        <div className='text-sky-500 text-base font-medium leading-relaxed'>{txNumberofBought}</div>
+                        <div className='text-base font-semibold leading-relaxed text-gray-400'>bought</div>
+                </div>
+                <div className='flex gap-x-2 mx-1 items-center'>
+                        <div className='text-sky-500 text-base font-medium leading-relaxed'>{available_qty}</div>
+                        <div className='text-base font-semibold leading-relaxed text-gray-400'>left</div>
                 </div>
                 <div className='bg-white rounded-3xl flex items-center px-2 gap-x-2'>
                     <Image src='/images/sui.png' alt='WW' width={25} height={25} className='py-1'/>

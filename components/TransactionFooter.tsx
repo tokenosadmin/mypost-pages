@@ -3,7 +3,6 @@ import { SUI_MIST } from '@/lib/constant';
 import { TransactionDB } from '@/types/transaction';
 import Image from 'next/image';
 import React from 'react';
-import { useEffect } from 'react';
 import { Drawer } from 'vaul';
 import PriceTable from './PriceTable';
 
@@ -15,26 +14,16 @@ export default function TransactionFooter ({ tx, poolData, onPoolDataChange }
     let timestamp = <time>{tx.create_at?.toString().substring(0,10)}</time>;
 
     let numberofBought = poolData?.data?.content?.fields.number_of_bought
-    let _currentPrice = poolData?.data?.content?.fields.price
     let available_qty = poolData?.data?.content?.fields.available_quantity
     let impact = poolData?.data?.content?.fields.param?.fields?.impact
     let quantity = poolData?.data?.content?.fields.quantity
     let currentPrice = ''
+    let _currentPrice = poolData?.data?.content?.fields.price
     if (_currentPrice) {
         let price = parseInt(_currentPrice)
         currentPrice = ( price / SUI_MIST).toFixed(4)
     }
 
-    // useEffect(() => {
-    //     const fetchData = async () => {
-    //         let data: any = await sui.getObject({
-    //             id: tx.pool_id,
-    //             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
-    //         })
-    //         onPoolDataChange(data);
-    //     }
-    //     fetchData()
-    // }, [onPoolDataChange, tx.pool_id])
 
     return (
     <React.Fragment>

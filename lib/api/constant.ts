@@ -137,4 +137,4 @@ export const FOLLOWERS_COEFFICIENT = 1000;
 
 export const MAXIMUM_PRICE_COEFFICIENT = 100;
 
-export const MAXIMU_QUANTITY = 10000;
+export const MAXIMU_QUANTITY = 1000;

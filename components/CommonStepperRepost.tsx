@@ -5,7 +5,7 @@ import { Account } from "@/types/auth";
 import Tiptap from "./TipTap";
 import { ProfileDB } from "@/types/profile";
 import { useRepostMutation } from '@/lib/hooks/api';
-import { API_HOST, MYPOST_MOVE_PACKAGE_ID } from "@/lib/api/move";
+import { API_HOST, INTERVAL_OBJECT_ID, MYPOST_MOVE_PACKAGE_ID } from "@/lib/api/move";
 import { MAXIMUM_PRICE_COEFFICIENT, REPLY_MUTATEDB_ROUTE, REPOST_MUTATEDB_ROUTE, TRANSACTION_MUTATEDB_ROUTE, TWEET_REPLY_ROUTE, TWEET_REPOST_ROUTE } from "@/lib/api/constant";
 import {useRouter} from "next/router";
 import { LoadingDots } from "@/components/icons";
@@ -103,6 +103,7 @@ export default function CommonStepperRepost({accounts, digest, transactionDigest
             repost_id: txmetadata.repost_id,
             pool_id: txmetadata.pool_id,
             package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
+            interval_id: `${INTERVAL_OBJECT_ID}`,
             repost_post_id: tweetRes.data.id,
             transaction_post_id: post_id,
             type: 'repost',
