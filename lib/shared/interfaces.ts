@@ -91,7 +91,6 @@ export const ReplyBuyRequest = object({
   price: string(),
   budget: string(),
   coin_count: string(),
-  protocol_destination: string(),
   transaction_digest: string(),
   reply_digest: string(),
   pool: string()
@@ -102,7 +101,6 @@ export const RepostBuyRequest = object({
   price: string(),
   budget: string(),
   coin_count: string(),
-  protocol_destination: string(),
   transaction_digest: string(),
   repost_digest: string(),
   pool: string()
@@ -130,7 +128,7 @@ export const ReplySellRequest = object({
   protocol_destination: string(),
   transaction_digest: string(),
   reply_digest: string(),
-  pool: string(),
+  pool: string(),  
   interval: string()
 })
 export type ReplySellRequest = Infer<typeof ReplySellRequest>

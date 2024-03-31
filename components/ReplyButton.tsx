@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { AccessDB, ReplyDB, TransactionDB } from "@/types/transaction";
 import { useBuyMutation, useReplyBuyMutation, useReplySellMutation, useSellMutation } from '@/lib/hooks/api';
 import { ACCESS_CHECK_ROUTE, ACCESS_HISTORY_LIST_ROUTE, REPLY_ACCESS_CHECK_ROUTE, REPLY_ACCESS_HISTORY_LIST_ROUTE } from '@/lib/api/constant';
-import { API_HOST } from '@/lib/api/move';
+import { API_HOST, INTERVAL_OBJECT_ID } from '@/lib/api/move';
 import { SUI_MIST } from '@/lib/constant';
 import { InformationCircleIcon } from "@heroicons/react/20/solid";
 import axios from "axios";
@@ -69,7 +69,6 @@ export default function ReplyButton (
             price: poolData?.data?.content?.fields.price,
             budget: poolData?.data?.content?.fields.price,
             coin_count: balance.coinObjectCount.toString(),
-            protocol_destination: user.wallet,
             reply_digest: reply.digest,
             transaction_digest: tx.digest,
             pool: reply.pool_id
@@ -109,7 +108,8 @@ export default function ReplyButton (
             protocol_destination: user.wallet,
             reply_digest: reply.digest,
             transaction_digest: tx.digest,
-            pool: reply.pool_id
+            pool: reply.pool_id,
+            interval: `${INTERVAL_OBJECT_ID}`
         })
         console.log('in sell ' + JSON.stringify(sellMeta))
         let data: any = await sui.getObject({

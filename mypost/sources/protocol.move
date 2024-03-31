@@ -19,7 +19,8 @@ module mypost::protocol {
     }
 
     struct UpdateFeeCap has key, store {
-        id: UID
+        id: UID,
+        expires_at: u64,
     }
 
 
@@ -90,14 +91,14 @@ module mypost::protocol {
     }
 
     //const ONE_MINITE: u64 = 60000;
-    // const ONE_DAY: u64 = 86400000;
+    const ONE_DAY: u64 = 86400000;
     // const THREE_DAYS: u64 = 259200000;
     // const FIVE_DAYS: u64 = 432000000;
     // const TEN_DAYS: u64 = 864000000;
-    // const THIRTY_DAYS: u64 = 2592000000;
+    const THIRTY_DAYS: u64 = 2592000000;
 
 
-    // const FEE_TOO_LARGE: u64 = 0;
+    const UPDATE_CAP_EXPIRED: u64 = 0;
     // const FEE_TOO_SMALL: u64 = 1;
     const SOLD_EARLIER_THAN_BOUGHT: u64 = 2;
 
@@ -110,12 +111,6 @@ module mypost::protocol {
         };
         //debug::print(&global_profiles);
         transfer::public_transfer(admin, sender(ctx));
-
-        let feeCap = UpdateFeeCap {
-            id: object::new(ctx),
-        };
-        //debug::print(&global_profiles);
-        transfer::public_transfer(feeCap, sender(ctx));
         let short = Short {
             short_fee_percent: 20,
             short_interval: 86400000,
@@ -152,15 +147,17 @@ module mypost::protocol {
         transfer::share_object(interval);
     }
 
-    public fun authorize(_: &AdminCap, user: address, ctx: &mut TxContext) {
+    public fun authorize(_: &AdminCap, user: address, ctx: &mut TxContext, clock: &Clock) {
+        let current_ms = clock::timestamp_ms(clock);
         let feeCap = UpdateFeeCap {
             id: object::new(ctx),
+            expires_at: current_ms + ONE_DAY
         };
         //debug::print(&global_profiles);
         transfer::public_transfer(feeCap, user);
     }
 
-    public fun update_protocol_fee(_: &UpdateFeeCap, interval: &mut Interval,
+    public fun update_protocol_fee(cap: &UpdateFeeCap, interval: &mut Interval,
         short_fee_percent: u64, short_interval: u64,
         short_long_fee_percent: u64, short_long_interval: u64,
         long_fee_percent: u64, long_interval: u64,
@@ -168,6 +165,8 @@ module mypost::protocol {
         hold_fee_percent: u64, hold_interval: u64, hold_tight_fee_percent: u64,
         clock: &Clock,
     ) {
+        let current = clock::timestamp_ms(clock);
+        assert!(cap.expires_at > current, UPDATE_CAP_EXPIRED);
         interval.short.short_fee_percent = short_fee_percent;
         interval.short.short_interval = short_interval;
         interval.short_long.short_long_fee_percent = short_long_fee_percent;

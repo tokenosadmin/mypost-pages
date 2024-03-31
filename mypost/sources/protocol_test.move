@@ -3,7 +3,7 @@
 module mypost::protocol_test {
     use sui::test_scenario as ts;
     use sui::test_utils;
-    use mypost::protocol::{Self, PROTOCOL, Interval, UpdateFeeCap};
+    use mypost::protocol::{Self, PROTOCOL, Interval, UpdateFeeCap, AdminCap};
     use sui::clock::{Self, Clock};
 
     // const ONE_DAY: u64 = 86400000;
@@ -24,6 +24,14 @@ module mypost::protocol_test {
                 ts::ctx(&mut ts)
             );
             protocol::create_interval(ts::ctx(&mut ts));
+        };
+        {
+            ts::next_tx(&mut ts, ADMIN);
+            let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
+            let cap: AdminCap = ts::take_from_sender(&ts);
+            protocol::authorize(&cap, ADMIN, ts::ctx(&mut ts), &clock);
+            ts::return_to_sender<AdminCap>(&ts, cap);
+            clock::destroy_for_testing(clock);
         };
         {
             ts::next_tx(&mut ts, ADMIN);
@@ -59,11 +67,13 @@ module mypost::protocol_test {
         let ts = ts::begin(ADMIN);
         {
             ts::next_tx(&mut ts, ADMIN);
+            let clock: Clock = clock::create_for_testing(ts::ctx(&mut ts));
             protocol::init_for_testing(
                 test_utils::create_one_time_witness<PROTOCOL>(), 
                 ts::ctx(&mut ts)
             );
             protocol::create_interval(ts::ctx(&mut ts));
+            clock::destroy_for_testing(clock);
         };
         {
             ts::next_tx(&mut ts, ADMIN);

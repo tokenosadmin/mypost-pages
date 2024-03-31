@@ -17,7 +17,7 @@ module mypost::profile_test {
     const ADMIN: address = @0xAD;
     const ALICE: address = @0xA;
     const BOB: address = @0xB;
-    const PROTOCOL: address = @0xC;
+    // const PROTOCOL: address = @0xC;
 
     const MINIMUM_FUND: u64 = 1;
 
