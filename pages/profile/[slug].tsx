@@ -38,14 +38,14 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     //     })
     //     .catch((err) => console.log(err));
     // Fetch data using the id or perform other server-side operations
-//     const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
-//         method: 'POST',
-//         headers: {
-//         'Content-Type': 'application/json',
-//         },
-//         body: JSON.stringify({ slug }),
-//     })
-//    const metadata: ProfileDB = await metadatadb.json();
+    const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ slug }),
+    })
+   const metadata: ProfileDB = await metadatadb.json();
 
 //    axios
 //    .post(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, { slug: slug })
@@ -61,17 +61,17 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 //    })
 //    .catch((err) => console.log(err));
     
-    // const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //     'Content-Type': 'application/json',
-    //     },
-    // })
+    const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json',
+        },
+    })
 
-    // const accounts: Account[] = await accountsdb.json()
+    const accounts: Account[] = await accountsdb.json()
 
 
-    return { props: { slug, no_of_followers } };
+    return { props: { metadata, accounts, slug, no_of_followers } };
 };
 
 const tabs = [
@@ -81,55 +81,55 @@ const tabs = [
     {id: 3, name: 'Followers'}
 ]
 
-function Profile({ session, slug } 
+function Profile({ metadata, accounts, session, slug } 
     : 
-    {session: ZkLoginSession, transactions: any, slug: string }) {
+    {metadata: ProfileDB, accounts: Account[], session: ZkLoginSession, transactions: any, slug: string }) {
     const { user, localSession, isLoading} = session;
     const router = useRouter();
     const [activeIndex, setActiveIndex] = useState(0);
     const [followermeta, setFollowerMeta] = useState<any>({})
-    const [accounts, setAccounts] = useState<Account[]>()
-    const [profileDB, setProfileDB] = useState<ProfileDB>()
+    // const [accounts, setAccounts] = useState<Account[]>()
+    // const [profileDB, setProfileDB] = useState<ProfileDB>()
 
-    useEffect(() => {
-        const fetchData = async () => {
-        axios
-            .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug: slug })
-            .then((res) =>{
-                // console.log('in home3 ' + JSON.stringify(res))
-                setProfileDB(res.data)
-                console.log('in profile page ops ' + JSON.stringify(res.data))
-                // if (!metadata) {
-                //     return {
-                //         redirect: {
-                //           destination: `${API_HOST}/profilenotfound`, // Redirect destination
-                //           permanent: true, // Temporary redirect
-                //         },
-                //     }
-                // }
-            })
-            .catch((err) => console.log(err));
-        axios
-            .post(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, { slug: slug })
-            .then((res) =>{
-                // console.log('in home3 ' + JSON.stringify(res))
-                setAccounts(res.data)
-                console.log('in profile page ops ' + JSON.stringify(res.data))
+    // useEffect(() => {
+    //     const fetchData = async () => {
+    //     axios
+    //         .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug: slug })
+    //         .then((res) =>{
+    //             // console.log('in home3 ' + JSON.stringify(res))
+    //             setProfileDB(res.data)
+    //             console.log('in profile page ops ' + JSON.stringify(res.data))
+    //             // if (!metadata) {
+    //             //     return {
+    //             //         redirect: {
+    //             //           destination: `${API_HOST}/profilenotfound`, // Redirect destination
+    //             //           permanent: true, // Temporary redirect
+    //             //         },
+    //             //     }
+    //             // }
+    //         })
+    //         .catch((err) => console.log(err));
+    //     axios
+    //         .post(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, { slug: slug })
+    //         .then((res) =>{
+    //             // console.log('in home3 ' + JSON.stringify(res))
+    //             setAccounts(res.data)
+    //             console.log('in profile page ops ' + JSON.stringify(res.data))
 
-            })
-            .catch((err) => console.log(err));
+    //         })
+    //         .catch((err) => console.log(err));
 
-            // const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
-            //     method: 'POST',
-            //     headers: {
-            //     'Content-Type': 'application/json',
-            //     },
-            // })
+    //         // const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
+    //         //     method: 'POST',
+    //         //     headers: {
+    //         //     'Content-Type': 'application/json',
+    //         //     },
+    //         // })
         
-            // const accounts: Account[] = await accountsdb.json()
-        }
-        fetchData()
-    }, [slug])
+    //         // const accounts: Account[] = await accountsdb.json()
+    //     }
+    //     fetchData()
+    // }, [slug])
     // let no_of_followers = 1
     // for (let i = 0; i < accounts.length; i++) {
     //     if (accounts[i].no_of_followers) {
@@ -152,7 +152,7 @@ function Profile({ session, slug }
 
     return (
         <Nav bottomIndex={bottomIndex} leftIndex={-1} user={user}>
-            <ProfileSummary followingmeta={profileDB as ProfileDB} accounts={accounts as Account[]} session={session} slug={slug}/>
+            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug}/>
             <div className='bg-white shadow-md'>
                 <Tab.Group defaultIndex={activeIndex} >
                     <Tab.List className='flex flex-1 justify-between mt-4 px-2'>
