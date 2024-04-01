@@ -37,6 +37,7 @@ export default async function handler(
             res.status(200).json( transaction )
 
         } catch(err) {
+            console.log('in transaction get' + JSON.stringify(err))
             res.status(500).json({ err })
         }
     }
