@@ -21,8 +21,8 @@ import { ArrowTopRightIcon } from '@radix-ui/react-icons';
 import PriceProfile from './PriceProfile';
 
 
-export default function ProfileSummary({ followingmeta, accounts, session ,slug ,res}: 
-    {followingmeta: ProfileDB, accounts: Account[], session: any, slug: string, res: any[]}) {
+export default function ProfileSummary({ followingmeta, accounts, session ,slug }: 
+    {followingmeta: ProfileDB, accounts: Account[], session: any, slug: string }) {
     const [following, setFollowing] = useState(false)
     const [followingdata, setFollowingdata] = useState<FollowData>()
     const [followConfirm, setFollowConfirm] = useState(false)

@@ -18,48 +18,48 @@ import axios from "axios";
 export const getServerSideProps: GetServerSideProps = async (context) => {
     // Extract the id from context.params
     const { slug } = context.params as { slug: string };
-    let metadata: any
-    let accounts: any[] = []
+    // let metadata: any
+    // let accounts: any[] = []
     let no_of_followers = 1
-    axios
-        .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug: slug })
-        .then((res) =>{
-            // console.log('in home3 ' + JSON.stringify(res))
-            metadata = res.data
-            console.log('in profile ' + JSON.stringify(metadata))
-            if (!metadata) {
-                return {
-                    redirect: {
-                      destination: `${API_HOST}/profilenotfound`, // Redirect destination
-                      permanent: true, // Temporary redirect
-                    },
-                }
-            }
-        })
-        .catch((err) => console.log(err));
+    // axios
+    //     .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug: slug })
+    //     .then((res) =>{
+    //         // console.log('in home3 ' + JSON.stringify(res))
+    //         metadata = res.data
+    //         console.log('in profile page ops ' + JSON.stringify(metadata))
+    //         if (!metadata) {
+    //             return {
+    //                 redirect: {
+    //                   destination: `${API_HOST}/profilenotfound`, // Redirect destination
+    //                   permanent: true, // Temporary redirect
+    //                 },
+    //             }
+    //         }
+    //     })
+    //     .catch((err) => console.log(err));
     // Fetch data using the id or perform other server-side operations
-    // const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
-    //     method: 'POST',
-    //     headers: {
-    //     'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify({ slug }),
-    // })
-   // const metadata: ProfileDB = await metadatadb.json();
+//     const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
+//         method: 'POST',
+//         headers: {
+//         'Content-Type': 'application/json',
+//         },
+//         body: JSON.stringify({ slug }),
+//     })
+//    const metadata: ProfileDB = await metadatadb.json();
 
-   axios
-   .post(`${API_HOST}${ACCOUNT_LIST_ROUTE}`)
-   .then((res) =>{
-       // console.log('in home3 ' + JSON.stringify(res))
-       accounts = res.data
-       console.log('in profile ' + JSON.stringify(accounts))
-       for (let i = 0; i < accounts.length; i++) {
-        if (accounts[i].no_of_followers) {
-            no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
-        }
-    }
-   })
-   .catch((err) => console.log(err));
+//    axios
+//    .post(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, { slug: slug })
+//    .then((res) =>{
+//        // console.log('in home3 ' + JSON.stringify(res))
+//        accounts = res.data
+//        console.log('in profile accounts ' + JSON.stringify(accounts))
+//        for (let i = 0; i < accounts.length; i++) {
+//         if (accounts[i].no_of_followers) {
+//             no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+//         }
+//     }
+//    })
+//    .catch((err) => console.log(err));
     
     // const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
     //     method: 'POST',
@@ -71,9 +71,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     // const accounts: Account[] = await accountsdb.json()
 
 
-
-
-    return { props: { metadata, accounts, slug, no_of_followers } };
+    return { props: { slug, no_of_followers } };
 };
 
 const tabs = [
@@ -83,15 +81,61 @@ const tabs = [
     {id: 3, name: 'Followers'}
 ]
 
-function Profile({metadata, session, accounts, slug, res} 
+function Profile({ session, slug } 
     : 
-    {metadata: ProfileDB, profiledata: any, 
-        session: ZkLoginSession, profilepool: any, 
-        accounts: Account[], transactions: any, slug: string, res: any[]}) {
+    {session: ZkLoginSession, transactions: any, slug: string }) {
     const { user, localSession, isLoading} = session;
     const router = useRouter();
     const [activeIndex, setActiveIndex] = useState(0);
     const [followermeta, setFollowerMeta] = useState<any>({})
+    const [accounts, setAccounts] = useState<Account[]>()
+    const [profileDB, setProfileDB] = useState<ProfileDB>()
+
+    useEffect(() => {
+        const fetchData = async () => {
+        axios
+            .post(`${API_HOST}${PROFILE_GET_ROUTE}`, { slug: slug })
+            .then((res) =>{
+                // console.log('in home3 ' + JSON.stringify(res))
+                setProfileDB(res.data)
+                console.log('in profile page ops ' + JSON.stringify(res.data))
+                // if (!metadata) {
+                //     return {
+                //         redirect: {
+                //           destination: `${API_HOST}/profilenotfound`, // Redirect destination
+                //           permanent: true, // Temporary redirect
+                //         },
+                //     }
+                // }
+            })
+            .catch((err) => console.log(err));
+        axios
+            .post(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, { slug: slug })
+            .then((res) =>{
+                // console.log('in home3 ' + JSON.stringify(res))
+                setAccounts(res.data)
+                console.log('in profile page ops ' + JSON.stringify(res.data))
+
+            })
+            .catch((err) => console.log(err));
+
+            // const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
+            //     method: 'POST',
+            //     headers: {
+            //     'Content-Type': 'application/json',
+            //     },
+            // })
+        
+            // const accounts: Account[] = await accountsdb.json()
+        }
+        fetchData()
+    }, [slug])
+    // let no_of_followers = 1
+    // for (let i = 0; i < accounts.length; i++) {
+    //     if (accounts[i].no_of_followers) {
+    //         no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+    //     }
+    // }
     let current_user = user?.wallet;
     let bottomIndex = 4
     if (slug !== current_user) {
@@ -102,11 +146,13 @@ function Profile({metadata, session, accounts, slug, res}
         return <div>Loading</div>
     }
 
+
+
     
 
     return (
         <Nav bottomIndex={bottomIndex} leftIndex={-1} user={user}>
-            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug} res={res}/>
+            <ProfileSummary followingmeta={profileDB as ProfileDB} accounts={accounts as Account[]} session={session} slug={slug}/>
             <div className='bg-white shadow-md'>
                 <Tab.Group defaultIndex={activeIndex} >
                     <Tab.List className='flex flex-1 justify-between mt-4 px-2'>

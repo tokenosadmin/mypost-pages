@@ -5,18 +5,29 @@ import axios from "axios";
 import { AccessDB } from '@/types/transaction';
 import { API_HOST } from '@/lib/api/move';
 import { useRouter } from 'next/navigation'
-import { ACCESS_HISTORY_LIST_ROUTE, ACCESS_CHECK_ROUTE, TRANSACTION_GET_LIST_ROUTE, TRANSACTION_GET } from '@/lib/api/constant'
+import { ACCESS_HISTORY_LIST_ROUTE, ACCESS_CHECK_ROUTE, TRANSACTION_GET_LIST_ROUTE, TRANSACTION_GET, PROFILE_GET_ROUTE } from '@/lib/api/constant'
+import { ProfileDB } from "@/types/profile";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
-    axios
-      .post(`${API_HOST}${TRANSACTION_GET}`, { digest: slug })
-      .then((res) =>{
-        console.log('in home3 ' + JSON.stringify(res))
-      })
-      .catch((err) => console.log(err));
+    let tx;
+    // axios
+    //   .post(`${API_HOST}${PROFILE_GET_ROUTE}}`, { slug: slug })
+    //   .then((res) =>{
+    //     console.log('in home3 ' + JSON.stringify(res))
+    //     tx = res.data
+    //   })
+    //   .catch((err) => console.log(err));
+    const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
+      method: 'POST',
+      headers: {
+      'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ slug }),
+  })
+ const metadata: ProfileDB = await metadatadb.json();
 
-    return { props: {slug } };
+    return { props: { slug, metadata } };
 }
 
 function Home3 (
