@@ -397,6 +397,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
 
             <div className='flex justify-between'>
                 <div>
+                <div className='text-sm font-normal leading-relaxed break-words'>{bio}</div>
                     <div className='flex flex-1 gap-x-1 items-center mt-2'>
                         <CalendarDaysIcon className='w-6 h-6'/>
                         <div className='text-neutral-600 text-sm font-normal leading-normal'>Joined <time>{timestamp}</time></div>

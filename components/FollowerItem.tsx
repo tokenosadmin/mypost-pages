@@ -70,7 +70,7 @@ export default function FollowerItem({f, onLoadingChange, slug}: {f: FollowData,
             <ChevronRightIcon className="h-5 w-5 flex-none text-gray-400 align-middle pr-2" aria-hidden="true"/>
           </div>
         </li>
-        <div className="text-sm leading-relaxed text-gray-900 mt-2">
+        <div className="text-sm leading-relaxed text-gray-900 mt-2 px-2">
           {bio}
         </div>
         <p className="mt-1 text-xs leading-5 text-gray-500 pl-2">

@@ -276,7 +276,7 @@ module mypost::reply {
         // update number of bought
         pool.number_of_bought = pool.number_of_bought + 1;
         // update available_quantity
-        pool.available_quantity = pool.quantity - 1;
+        pool.available_quantity = pool.available_quantity - 1;
         // update price
         pool.last_price = current_price;
         pool.price = reply_price::getReplyPrice(pool.available_quantity, pool.param.coefficient, pool.param.impact);
@@ -346,7 +346,7 @@ module mypost::reply {
         // update number of bought
         pool.number_of_bought = pool.number_of_bought - 1;
         // update available_quantity
-        pool.available_quantity = pool.quantity + 1;
+        pool.available_quantity = pool.available_quantity + 1;
         // update price
         pool.last_price = current_price;
         pool.price = reply_price::getReplyPrice(pool.available_quantity, pool.param.coefficient, pool.param.impact);
