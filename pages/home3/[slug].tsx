@@ -10,7 +10,7 @@ import { ACCESS_HISTORY_LIST_ROUTE, ACCESS_CHECK_ROUTE, TRANSACTION_GET_LIST_ROU
 export const getServerSideProps: GetServerSideProps = async (context) => {
     const { slug } = context.params as { slug: string };
     axios
-      .post(`${API_HOST}${TRANSACTION_GET}`, { slug: slug })
+      .post(`${API_HOST}${TRANSACTION_GET}`, { digest: slug })
       .then((res) =>{
         console.log('in home3 ' + JSON.stringify(res))
       })
@@ -31,7 +31,7 @@ function Home3 (
   useEffect(() => {
     setLoading(true)
     axios
-      .post(`${API_HOST}${TRANSACTION_GET}`, { slug: slug })
+      .post(`${API_HOST}${TRANSACTION_GET}`, { digest: slug })
       .then((res) =>{
         setItems(res.data)
         setLoading(false)
@@ -41,7 +41,7 @@ function Home3 (
 
   const fetchMoreData = () => {
     axios
-      .post(`${API_HOST}${TRANSACTION_GET}`, { slug: slug })
+      .post(`${API_HOST}${TRANSACTION_GET}`, { digest: slug })
       .then((res) => {
         setItems((prevItems) => [...prevItems, ...res.data]);
 
