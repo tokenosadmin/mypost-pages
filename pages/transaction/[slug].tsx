@@ -38,7 +38,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
             body: JSON.stringify({ digest }),
         })
         let txs = await txdb.json()
-        //console.log('in trsnaction slug ' + JSON.stringify(txs))
+        console.log('in trsnaction slug ' + JSON.stringify(txs))
         if (!txs || txs.length === 0) {
             return {
                 redirect: {
@@ -119,6 +119,7 @@ function Transaction ({session, profiledata, tx ,transactiondata, slug}
     }
 
     useEffect(() => {
+        console.log('in transaction slug ' + JSON.stringify(tx))
         const fetchData = async () => {
             axios
                 .post(`${API_HOST}${ACCESS_CHECK_ROUTE}`, { slug: slug,  address: user.wallet })
@@ -132,7 +133,7 @@ function Transaction ({session, profiledata, tx ,transactiondata, slug}
                 })
                 .catch((err) => console.log(err));
             let data: any = await sui.getObject({
-                id: tx.pool_id,
+                id: tx && tx.pool_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
             setPoolData(data);
