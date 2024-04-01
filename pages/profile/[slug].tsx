@@ -40,9 +40,9 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     // Fetch data using the id or perform other server-side operations
     const metadatadb = await fetch(`${API_HOST}${PROFILE_GET_ROUTE}`, {
         method: 'POST',
-        headers: {
-        'Content-Type': 'application/json',
-        },
+        // headers: {
+        // 'Content-Type': 'application/json',
+        // },
         body: JSON.stringify({ slug }),
     })
    const metadata: ProfileDB = await metadatadb.json();
@@ -63,9 +63,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     
     const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
         method: 'POST',
-        headers: {
-        'Content-Type': 'application/json',
-        },
+        // headers: {
+        // 'Content-Type': 'application/json',
+        // },
+        body: JSON.stringify({ slug }),
     })
 
     const accounts: Account[] = await accountsdb.json()
