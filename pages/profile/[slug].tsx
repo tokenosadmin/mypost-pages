@@ -148,8 +148,6 @@ function Profile({ metadata, accounts, session, slug }
 
 
 
-    
-
     return (
         <Nav bottomIndex={bottomIndex} leftIndex={-1} user={user}>
             <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug}/>
