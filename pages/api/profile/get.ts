@@ -9,6 +9,7 @@ export default async function handler(
     // if (!session.user) {
     //     return res.status(401).json({ error: "Unauthorized" });
     // }
+    console.log('in profile get api ' + req.body.slug)
     
     try {
         const profile: any = await prisma.profile.findUnique({
