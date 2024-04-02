@@ -108,20 +108,20 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         })
         const accounts: Account[] = await accountsdb.json()
     
-        if (accounts.length === 0) {
-            return {
-                redirect: {
-                  destination: `${API_HOST}/accountnotfound`, // Redirect destination
-                  permanent: true, // Temporary redirect
-                },
-            }
-        }
-        let no_of_followers = 1
-        for (let i = 0; i < accounts.length; i++) {
-            if (accounts[i].no_of_followers) {
-                no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
-            }
-        }
+        // if (accounts.length === 0) {
+        //     return {
+        //         redirect: {
+        //           destination: `${API_HOST}/accountnotfound`, // Redirect destination
+        //           permanent: true, // Temporary redirect
+        //         },
+        //     }
+        // }
+        // let no_of_followers = 1
+        // for (let i = 0; i < accounts.length; i++) {
+        //     if (accounts[i].no_of_followers) {
+        //         no_of_followers = no_of_followers + parseInt(accounts[i].no_of_followers)
+        //     }
+        // }
         //console.log(JSON.stringify(transactiondata))
     } catch (error) {
         console.error("Error fetching data:", error);
