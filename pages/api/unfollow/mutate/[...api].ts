@@ -32,7 +32,8 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
                 txb.object(body.my_profile),
                 txb.object(body.following_pool),
                 txb.object(body.follower_pool),
-                txb.object('0x6')
+                txb.object('0x6'),
+                txb.object(body.interval)
             ],
         });
       },

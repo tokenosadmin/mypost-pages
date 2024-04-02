@@ -192,7 +192,7 @@ module mypost::repost {
                 buyer: sender(ctx),
                 transaction_digest: string::utf8(transaction_digest),
                 repost_digest: string::utf8(repost_digest),
-                price: 0,
+                price: current_price,
                 timestamp_ms: clock::timestamp_ms(clock),
             }
         );
