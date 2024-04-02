@@ -129,7 +129,7 @@ export const INVITE_GET_LIST_ROUTE = '/api/invite/getlist'
 
 export const INVITE_CREATE_ADMIN = '/api/invite/admin'
 
-export const INVITE_CREATE = '/api/invite/check'
+export const INVITE_CREATE = '/api/invite/create'
 
 export const DATABASE_NAME = 'test'
 
