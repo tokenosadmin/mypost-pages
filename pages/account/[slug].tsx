@@ -151,7 +151,7 @@ function NewAccount ({session, metadata, accounts, redirectTo, no_of_followers} 
                 bio: 'test bio test bio test bio test bio test bio test bio',
                 avatar: image,
                 global: `${GLOBAL_OBJECT_ID}`,
-                impact: impact + '',
+                impact: impact.toString(),
                 keyPair: localSession.ephemeralKeyPair,
             });
             const inviteRes = await fetch(`${API_HOST}${INVITE_CREATE}`, {

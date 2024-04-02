@@ -40,7 +40,7 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
                 txb.pure(body.bio),
                 txb.pure(body.avatar),
                 txb.object(body.global),
-                txb.pure(body.impact),
+                txb.pure.u64(body.impact),
                 txb.object('0x6')
             ],
         });
