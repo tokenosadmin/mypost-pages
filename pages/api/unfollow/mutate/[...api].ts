@@ -29,6 +29,7 @@ const buildTx: GaslessTransactionBytesBuilder = async (req, { wallet }) => {
             target: `${MYPOST_MOVE_PACKAGE_ID}::profile::unfollow`,
             arguments: [
                 txb.object(body.global),
+                txb.pure.address(wallet),
                 txb.object(body.my_profile),
                 txb.object(body.following_pool),
                 txb.object(body.follower_pool),
