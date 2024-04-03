@@ -12,10 +12,10 @@ export default async function handler(
     // }
     let result;
     try {
-        result = await prisma.$queryRaw`update test.Follow
+        result = await prisma.$queryRaw`update test.Follow f
             set status = false
             where f.follower = ${req.body.follower} and f.following=${req.body.following}
-            and type = ${req.body.type};`
+            and f.type = ${req.body.type};`
             
         console.log('in follow mutate false ' + JSON.stringify(result))
 

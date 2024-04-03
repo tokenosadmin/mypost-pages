@@ -17,7 +17,7 @@ export default async function handler(
                 address: req.body.slug,
             }
         });
-        console.log('in profile get api ' + profile)
+        //console.log('in profile get api ' + profile)
         res.status(200).json( profile )
       } catch (err) {
         console.log('in profile get ' + err)

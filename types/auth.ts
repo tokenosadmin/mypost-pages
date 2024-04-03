@@ -27,6 +27,7 @@ declare module "next-auth" {
 interface Account {
   id: string,
   name: string,
+  bio: string,
   email: string | null,
   emailVerified: boolean | null,
   image: string | null,

@@ -3,7 +3,7 @@ import { ChevronRightIcon, CalendarDaysIcon, InformationCircleIcon} from '@heroi
 import { useRouter } from 'next/navigation'
 import Image from 'next/image';
 import { ProfileMetadataCreated, ProfileDB, ProfileData } from "@/types/profile";
-import { API_HOST } from '@/lib/api/move';
+import { API_HOST, GLOBAL_OBJECT_ID } from '@/lib/api/move';
 import { ACCOUNT_LIST_ROUTE, FOLLOW_CHECK_ROUTE, PROFILE_GET_ROUTE } from '@/lib/api/constant';
 import { Account } from '@/types/auth';
 import { SUI_MIST } from '@/lib/constant';
@@ -21,23 +21,24 @@ import { ArrowTopRightIcon } from '@radix-ui/react-icons';
 import PriceProfile from './PriceProfile';
 
 
-export default function ProfileSummary({ followingmeta, accounts, session ,slug }: 
-    {followingmeta: ProfileDB, accounts: Account[], session: any, slug: string }) {
+export default function ProfileSummary({ followingpdb, accounts, session , slug,  onLoadingChange}: 
+    {followingpdb: ProfileDB, accounts: Account[], session: any, slug: string, onLoadingChange: (loading: boolean) => void, }) {
     const [following, setFollowing] = useState(false)
-    const [followingdata, setFollowingdata] = useState<FollowData>()
+    let empty: any = {}
+    const [followdata, setFollowdata] = useState<FollowData>(empty)
     const [followConfirm, setFollowConfirm] = useState(false)
     const [unFollowConfirm, setUnFollowConfirm] = useState(false)
     const [pool, setPool] = useState<any>({})
-    const [followerProfile, setFollowerProfile] = useState<any>({})
-    const [followingProfile, setFollowingProfile] = useState<any>({})
+    const [followerpoc, setFollowerpoc] = useState<any>({})
+    const [followingpoc, setFollowingpoc] = useState<any>({})
     const [open, setOpen] = useState(false);
     const timerRef = React.useRef(0);
-    const [followermeta, setFollowermeta] = useState<any>({})
+    const [followerpdb, setFolloerpdb] = useState<any>({})
     const {mutateAsync: follow, isPending: isFollowCreating } = useFollowMutation();
     const {mutateAsync: unfollow, isPending: isUnfollowCreating } = useUnfollowMutation();
     const { isLoading, user, localSession } = session;
     const router = useRouter();
-    let following_address = followingmeta.address
+    let following_address = followingpdb.address
     let follower_address = user.wallet
     let current_user = user.wallet
     //let followermeta = {}
@@ -60,13 +61,13 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
         coefficient = pool?.data?.content?.fields?.param?.fields.coefficient
     }
 
-    if (followingProfile) {
-        avatar = followingProfile?.data?.content?.fields?.avatar
-        username = followingProfile?.data?.content?.fields?.name
-        bio = followingProfile?.data?.content?.fields?.bio
+    if (followingpoc) {
+        avatar = followingpoc?.data?.content?.fields?.avatar
+        username = followingpoc?.data?.content?.fields?.name
+        bio = followingpoc?.data?.content?.fields?.bio
     }
 
-    let timestamp = <time>{followingmeta?.create_at?.toString().substring(0,10)}</time>;
+    let timestamp = <time>{followingpdb?.create_at?.toString().substring(0,10)}</time>;
     let icons : string[] = [];
     if (accounts && accounts.length > 0) {
         accounts.map((a) => {
@@ -80,9 +81,9 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
     }
 
     let boughtPrice = ''
-    if (followingdata) {
+    if (followdata) {
         //console.log('in transaction access ' + JSON.stringify(access.price))
-        let price = parseInt(followingdata.price)
+        let price = parseInt(followdata.price)
         boughtPrice = ( price / SUI_MIST).toFixed(4)
     }
     let _lastPrice = pool?.data?.content?.fields.last_price
@@ -128,13 +129,13 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
                 .then((res) =>{
                     if (res.data && res.data.length > 0) {
                         setFollowing(true)
-                        setFollowingdata(res.data[0])
+                        setFollowdata(res.data[0])
                     }  
                 })
                 .catch((err) => console.log(err));
             //console.log('in profile summary ' + JSON.stringify(followingmeta))
             const profilepool: any = await sui.getObject({
-                    id: followingmeta.profile_pool_id,
+                    id: followingpdb.profile_pool_id,
                     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
             if (profilepool) {
@@ -153,34 +154,34 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
             })
             const followerpdb : ProfileDB = await followerProfileDB.json();
             if (followerpdb) {
-                setFollowermeta(followerpdb)
+                setFolloerpdb(followerpdb)
                 const followerp: any = await sui.getObject({
                     id: followerpdb.profile_id,
                     options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
                 })
                 if (followerp) {
-                    setFollowerProfile(followerp)
+                    setFollowerpoc(followerp)
                 }
             }
             const followingp: any = await sui.getObject({
-                id: followingmeta.profile_id,
+                id: followingpdb.profile_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
             if (followingp) {
-                setFollowingProfile(followingp)
+                setFollowingpoc(followingp)
             }
             //}
         } 
         getData()
-    }, [follower_address, followingmeta.profile_id, followingmeta.profile_pool_id, following_address])
+    }, [follower_address, followingpdb.profile_id, followingpdb.profile_pool_id, following_address])
 
     const handleEdit = async () => {
         const followerp: any = await sui.getObject({
-            id: followermeta.profile_id,
+            id: followerpdb.profile_id,
             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
         })
         if (followerp) {
-            setFollowerProfile(followerp)
+            setFollowerpoc(followerp)
         }
         let followingBody = {
             slug: following_address
@@ -188,28 +189,35 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
     }
 
     const handleUnFollowConfirm = async () => {
+        onLoadingChange(true)
+        console.log('in profile summary ' + JSON.stringify(followdata))
         let followMeta = await unfollow({
             keyPair: localSession.ephemeralKeyPair,
             protocol_destination: user.wallet,
-            global: followermeta.global_id,
-            interval: followermeta.interval_id,
-            my_profile: followermeta.profile_id,
-            following_pool: followingmeta.profile_pool_id,
-            follower_pool: followermeta.profile_pool_id
+            //global: followdata.global_id,
+            global: `${GLOBAL_OBJECT_ID}`,
+            interval: followdata.interval_id,
+            my_profile: followerpdb.profile_id,
+            following_pool: followingpdb.profile_pool_id,
+            follower_pool: followerpdb.profile_pool_id
         })
         setFollowing(false)
-        setFollowingdata(undefined)
+        let empty: any = {}
+        setFollowdata(empty)
         const profilepool: any = await sui.getObject({
-            id: followingmeta.profile_pool_id,
+            id: followingpdb.profile_pool_id,
             options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
         })
         if (profilepool) {
             setPool(profilepool)
         }
         setUnFollowConfirm(false)
+        onLoadingChange(false)
+        //router.push(`/profile/${user.wallet}`)
     }
 
     const handleFollowConfirm = async () => {
+        onLoadingChange(true)
         let balance = await sui.getBalance({owner: user.wallet})
         //console.log(JSON.stringify(balance))
         //console.log(price)
@@ -218,16 +226,17 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
             // set notification insufficient balance
            // setInbalance(true)
         } else {
-            console.log('in profile summary ' + JSON.stringify(followermeta))
+            console.log('in profile summary ' + JSON.stringify(followdata))
             let followMeta = await follow({
                 keyPair: localSession.ephemeralKeyPair,
                 price: pool?.data?.content?.fields.price,
                 budget: pool?.data?.content?.fields.price,
                 coin_count: balance.coinObjectCount.toString(),
-                global: followermeta.global_id,
-                my_profile: followermeta.profile_id,
-                following_pool: followingmeta.profile_pool_id,
-                follower_pool: followermeta.profile_pool_id
+                //global: followdata.global_id,
+                global: `${GLOBAL_OBJECT_ID}`,
+                my_profile: followerpdb.profile_id,
+                following_pool: followingpdb.profile_pool_id,
+                follower_pool: followerpdb.profile_pool_id
             })
             let checkBody = {
                 follower: follower_address,  
@@ -244,10 +253,10 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
             if (followCheck.length > 0) {
                 //console.log('in transaction access check ' + JSON.stringify(accessCheck))
                 setFollowing(true)
-                setFollowingdata(followCheck[0])
+                setFollowdata(followCheck[0])
             }
             const profilepool: any = await sui.getObject({
-                id: followingmeta.profile_pool_id,
+                id: followingpdb.profile_pool_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
             if (profilepool) {
@@ -264,15 +273,17 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
             // const followingpdb : ProfileMedata = await followingProfileDB.json();
             //if (followingpdb) {
             const followingp: any = await sui.getObject({
-                id: followingmeta.profile_id,
+                id: followingpdb.profile_id,
                 options: { showBcs: true, showContent: true, showDisplay: true, showOwner: true, showPreviousTransaction: true, showStorageRebate: true, showType: true } 
             })
             if (followingp) {
-                setFollowingProfile(followingp)
+                setFollowingpoc(followingp)
             }
             //}
         }
         setFollowConfirm(false)
+        onLoadingChange(false)
+        //router.push(`/profile/${user.wallet}`)
     }       
     let action = (<Drawer.Root>
                     <Drawer.Trigger>
@@ -321,7 +332,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
                             {/* <div className='bg-sky-400 rounded-3xl px-2 hover:bg-sky-800' onClick={() => setBuyConfirm(true)}>
                                 <span className='text-center text-white text-normal font-semibold leading-relaxed px-2 py-2'>Buy</span>
                             </div> */}
-                            <div className='bg-sky-400 rounded-3xl py-1 px-2' onClick={ handleFollowConfirm }>
+                            <div className='bg-sky-400 rounded-3xl py-1 px-2' onClick={ () => setFollowConfirm(true) }>
                             <span className='text-center text-white text-normal font-semibold leading-relaxed px-2 py-2'>Follow</span>
                         </div>
                     </Drawer.Trigger>
@@ -350,7 +361,7 @@ export default function ProfileSummary({ followingmeta, accounts, session ,slug 
                                     <div className="text-sky-500">set a budget price in order to buy successfully</div>
                                 </div>
                                 <button className='bg-sky-500 rounded-3xl w-full hover:bg-sky-800 mt-2 py-2'
-                                onClick={() => setFollowConfirm(true)}
+                                onClick={handleFollowConfirm}
                                 >
                                     <span className='text-white text-lg font-semibold'>Confirm</span>
                                 </button>

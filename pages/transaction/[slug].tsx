@@ -78,12 +78,12 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     return { props: { tx, profiledata, transactiondata, slug} };
 }
 
-function Transaction ({session, profiledata, tx ,transactiondata, slug}
+function Transaction ({session, profiledata, tx ,transactiondata, slug }
     : 
     {session: any, profiledata: any, tx: TransactionDB, 
-        transactiondata: any, slug: string}) {
+        transactiondata: any, slug: string, }) {
     const { isLoading, user, localSession } = session;
-    const [loading, setLoaiding] = useState(true);
+    const [loading, setLoading] = useState(true);
     const [itemLoading, setItemLoading] = useState(true);
     const [access, setAccess] = useState<AccessDB>();
     const [bought, setBought] = useState(false);
@@ -111,7 +111,7 @@ function Transaction ({session, profiledata, tx ,transactiondata, slug}
     }
 
     const handleLoading = (loading: boolean) => {
-        setLoaiding(loading)
+        setLoading(loading)
     }
 
     const handleItemsChange = (items: AccessDB[]) => {
@@ -151,7 +151,7 @@ function Transaction ({session, profiledata, tx ,transactiondata, slug}
             //     console.log('in transaction ' + JSON.stringify(data?.data?.content?.fields.price))
             //     //console.log('in transaction ' + data?.data?.content?.fields.no_of_accessors)
             // }
-            setLoaiding(false);
+            setLoading(false);
         }
         fetchData()
     }, [slug, tx, user.wallet])

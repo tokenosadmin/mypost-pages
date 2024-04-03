@@ -93,14 +93,14 @@ function NewAccount ({session, metadata, accounts, redirectTo, no_of_followers} 
     if (no_of_followers && no_of_followers > 1000) {
         impact = no_of_followers/1000
     }
-    let username = 'mm'
+    let username = 'MM'
     if(accounts && accounts.length > 0) {
         username = accounts[0].name
     }
-    // let bio = ''
-    // if (accounts && accounts.length > 0) {
-    //     bio = accounts[0].
-    // }
+    let bio = 'Nothing Left'
+    if (accounts && accounts.length > 0) {
+        bio = accounts[0].bio
+    }
     let create_at = ''
     if(accounts && accounts.length > 0) {
         create_at = accounts[0].create_at.substring(0,10)
@@ -148,7 +148,7 @@ function NewAccount ({session, metadata, accounts, redirectTo, no_of_followers} 
         } else {
             const result = await profile({
                 name: username,
-                bio: 'test bio test bio test bio test bio test bio test bio',
+                bio: bio,
                 avatar: image,
                 global: `${GLOBAL_OBJECT_ID}`,
                 impact: impact.toString(),

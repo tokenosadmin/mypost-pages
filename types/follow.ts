@@ -1,3 +1,4 @@
+import { string } from "superstruct"
 
 
 
@@ -23,6 +24,9 @@ interface FollowData {
     following:         string,
     price:            string,
     type:             string,
+    package_id:        string,
+    global_id:         string,
+    interval_id:       string,
     create_at:         Date,
     status :           boolean
 }

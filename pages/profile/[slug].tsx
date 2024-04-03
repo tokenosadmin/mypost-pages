@@ -57,22 +57,40 @@ function Profile({ metadata, accounts, session, slug }
     {metadata: ProfileDB, accounts: Account[], session: ZkLoginSession, transactions: any, slug: string }) {
     const { user, localSession, isLoading} = session;
     const router = useRouter();
+    const [loading, setLoading] = useState(true)
     const [activeIndex, setActiveIndex] = useState(0);
-    const [followermeta, setFollowerMeta] = useState<any>({})
     let current_user = user?.wallet;
     let bottomIndex = 4
     if (slug !== current_user) {
         bottomIndex = -1
     }
 
+    useEffect(() => {
+        setLoading(false)
+    }, [])
+
     if (isLoading) {
         return <div>Loading</div>
+    }
+
+    if (loading) {
+        return (
+            <Nav bottomIndex={-1} leftIndex={-1} user={user}>
+                Loading
+            </Nav>
+        )
+    }
+
+
+
+    const handleLoading = (loading: boolean) => {
+        setLoading(loading)
     }
 
 
     return (
         <Nav bottomIndex={bottomIndex} leftIndex={-1} user={user}>
-            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug}/>
+            <ProfileSummary followingpdb={metadata} accounts={accounts} session={session} slug={slug} onLoadingChange={handleLoading}/>
             <div className='bg-white shadow-md'>
                 <Tab.Group defaultIndex={activeIndex} >
                     <Tab.List className='flex flex-1 justify-between mt-4 px-2'>
