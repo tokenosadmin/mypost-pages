@@ -13,7 +13,6 @@ import { Account } from '@/types/auth';
 import { GetServerSideProps, NextPage } from 'next';
 import ProfileSummary from "@/components/ProfileSummary";
 import MyAcesses from "@/components/MyAcesses";
-import axios from "axios";
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
     // Extract the id from context.params
@@ -30,7 +29,15 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     })
    const metadata: ProfileDB = await metadatadb.json();
 
-  
+   if (!metadata) {
+        return {
+            redirect: {
+                    destination: `${API_HOST}/profilenotfound`, // Redirect destination
+                    permanent: true, // Temporary redirect
+            },
+        }
+   }
+
     const accountsdb = await fetch(`${API_HOST}${ACCOUNT_LIST_ROUTE}`, {
         method: 'POST',
         headers: {
@@ -40,7 +47,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     })
 
     const accounts: Account[] = await accountsdb.json()
-
 
     return { props: { metadata, accounts, slug, no_of_followers } };
 };
