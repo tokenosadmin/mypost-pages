@@ -58,7 +58,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
 const tabs = [
     {id: 0, name: 'Transactions'},
-    // {id: 2, name: 'Assets', component: <MyAssets/>, url: '/profile/asset'},
     {id: 1, name: 'Followings'},
     {id: 2, name: 'Followers'},
     {id: 3, name: 'Acesses'}
@@ -71,11 +70,11 @@ function Follow({metadata, session, accounts, slug}
         accounts: Account[], transactions: any, slug: string}) {
     const { user, localSession } = session;
     const [items, setItems] = useState<FollowData[]>([]);
+    const [loading, setLoading] = useState(true)
     const [hasMore, setHasMore] = useState(true);
     const [page, setPage] = useState(2);
     const [itemLoading, setItemLoading] = useState(true);
     const router = useRouter();
-
 
     useEffect(() => {
         const fetchData = async () => {
@@ -92,10 +91,22 @@ function Follow({metadata, session, accounts, slug}
             //     console.log('in transaction ' + JSON.stringify(data?.data?.content?.fields.price))
             //     //console.log('in transaction ' + data?.data?.content?.fields.no_of_accessors)
             // }
-            //setLoaiding(false);
+            setLoading(false);
         }
         fetchData()
     }, [slug])
+
+    const handleLoading = (loading: boolean) => {
+        setLoading(loading)
+    }
+
+    if (loading) {
+        return (
+            <Nav bottomIndex={-1} leftIndex={-1} user={user}>
+                Loading
+            </Nav>
+        )
+    }
 
     const fetchMoreData = () => {
         axios
@@ -110,9 +121,10 @@ function Follow({metadata, session, accounts, slug}
         setPage((prevPage) => prevPage + 1);
     };
 
+
     return (
         <Nav bottomIndex={-1} leftIndex={-1} user={user}>
-            <ProfileSummary followingmeta={metadata} accounts={accounts} session={session} slug={slug}/>
+            <ProfileSummary followingpdb={metadata} accounts={accounts} session={session} slug={slug} onLoadingChange={handleLoading}/>
             <div className='bg-white shadow-md px-2'>
             <div className='mt-2 flex justify-between items-center'>
                     <div className='text-black text-lg font-bold leading-7'>

@@ -55,6 +55,7 @@ export default async function handler(
                     following_profile: req.body.following_profile,
                     following_id: req.body.following_id,
                     price: req.body.price,
+                    global_id: req.body.global_id,
                     package_id: req.body.package_id,
                     interval_id: req.body.interval_id,
                     type: req.body.type,

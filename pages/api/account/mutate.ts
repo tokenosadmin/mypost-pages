@@ -19,6 +19,7 @@ export default async function handler(
         const {
           name,
           email,
+          bio,
           emailVerified,
           image,
           type,
@@ -56,6 +57,7 @@ export default async function handler(
               // Fields to update if the account exists
               name,
               email,
+              bio,
               emailVerified,
               image,
               type,
@@ -76,6 +78,7 @@ export default async function handler(
               // Fields to create a new account if it doesn't exist
               name,
               email,
+              bio,
               emailVerified,
               image,
               type,

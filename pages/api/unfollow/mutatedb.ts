@@ -44,6 +44,7 @@ export default async function handler(
                     type: req.body.type,
                     package_id: req.body.package_id,
                     interval_id: req.body.interval_id,
+                    global_id: req.body.global_id,
                     create_at: new Date(),
                     status: true
                 }

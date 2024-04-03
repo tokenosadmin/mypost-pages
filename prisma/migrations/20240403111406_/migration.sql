@@ -38,6 +38,7 @@ CREATE TABLE `Follow` (
     `type` VARCHAR(191) NOT NULL,
     `package_id` VARCHAR(191) NOT NULL,
     `interval_id` VARCHAR(191) NOT NULL,
+    `global_id` VARCHAR(191) NOT NULL,
     `create_at` DATETIME(3) NOT NULL,
     `status` BOOLEAN NOT NULL DEFAULT true,
 
@@ -198,7 +199,8 @@ CREATE TABLE `Profile` (
 -- CreateTable
 CREATE TABLE `Account` (
     `id` VARCHAR(191) NOT NULL,
-    `name` VARCHAR(191) NULL,
+    `name` VARCHAR(191) NOT NULL,
+    `bio` VARCHAR(191) NOT NULL,
     `email` VARCHAR(191) NULL,
     `emailVerified` BOOLEAN NULL,
     `image` VARCHAR(191) NULL,
