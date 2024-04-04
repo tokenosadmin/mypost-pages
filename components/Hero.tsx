@@ -8,19 +8,19 @@ export default function Hero() {
     const router = useRouter()
     return (
         <div className="flex flex-col flex-1 items-center w-screen mt-40">
-            <div className="text-3xl text-sky-500 font-bold tracking-tight leading-none">One-stop integrated solution </div>
-            <div className="text-3xl text-sky-500 font-bold tracking-tight leading-none mt-8">For content creators to</div>
+            <div className="text-3xl text-sky-500 font-bold tracking-tight leading-none">Integrated solution for</div>
+            <div className="text-3xl text-sky-500 font-bold tracking-tight leading-none mt-8">200 million creators</div>
             <div className='flex flex-col items-center gap-y-3 mt-10'>
                 <TypeAnimation
                     sequence={[
                         // Same substring at the start will only be typed out once, initially
-                        'Create',
+                        'to create',
                         2000, 
-                        'Distribute',
+                        'to distribute',
                         2000, 
-                        'Monetize',
+                        'to monetize',
                         2000,
-                        'Own',
+                        'to own',
                         2000
                     ]}
                     wrapper="div"
