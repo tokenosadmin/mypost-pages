@@ -49,6 +49,7 @@ export const authOptions: NextAuthOptions = {
             emailVerified: false,
             image: user.image,
             type: account?.type,
+            bio: 'Nothing Left',
             provider: provider,
             oauth_token: account?.oauth_token,
             oauth_token_secret: account?.oauth_token_secret,
