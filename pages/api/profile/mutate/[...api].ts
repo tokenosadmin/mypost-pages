@@ -104,6 +104,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (_, txRes, u
         price: followEventData.price,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
         interval_id: `${INTERVAL_OBJECT_ID}`,
+        global_id: `${GLOBAL_OBJECT_ID}`,
         type: 'follow',
         digest: txRes.digest,
         create_at: new Date()

@@ -1,5 +1,5 @@
 import { gas, sui } from "@/lib/api/shinami";
-import { MYPOST_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST } from '@/lib/api/move'
+import { MYPOST_MOVE_PACKAGE_ID, INTERVAL_OBJECT_ID, API_HOST, GLOBAL_OBJECT_ID } from '@/lib/api/move'
 import { buildGaslessTransactionBytes } from "@shinami/clients";
 import { first } from "@/lib/shared/utils";
 import {
@@ -85,6 +85,7 @@ const parseTxRes: TransactionResponseParser<CommonResponse> = async (req, txRes,
         price: followEventData.price,
         package_id: `${MYPOST_MOVE_PACKAGE_ID}`,
         interval_id: `${INTERVAL_OBJECT_ID}`,
+        global_id: `${GLOBAL_OBJECT_ID}`,
         type: 'follow',
         digest: txRes.digest,
         create_at: new Date()
