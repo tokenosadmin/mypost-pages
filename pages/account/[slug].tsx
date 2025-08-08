@@ -16,7 +16,7 @@ import { ACCOUNT_LIST_ROUTE, INVITE_CREATE, PROFILE_GET_ROUTE, PROFILE_MUTATEDB_
 import { getFaucetHost, requestSuiFromFaucetV0 } from '@mysten/sui.js/faucet';
 import axios from "axios";
 
-export const getServerSideProps: GetServerSideProps = async (context) => {
+export const getServerSideProps: GetServerSideProps = async (context: any) => {
     console.log('in account slug ' + JSON.stringify(context.query))
     const { slug } = context.params as { slug: string };
     let redirectTo = ''

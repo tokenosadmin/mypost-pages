@@ -521,11 +521,11 @@ module mypost::profile {
                 impact: impact,
                 price: current_price,
                 timestamp_ms: clock::timestamp_ms(clock),
-            }
-        );
-        follower_pool.no_of_followings = follower_pool.no_of_followings - 1;
-        following_pool.last_price = current_price;
-        following_pool.price = profile_price::getProfilePrice(following_pool.no_of_followers, coefficient, impact);
+                }
+            );
+            follower_pool.no_of_followings = follower_pool.no_of_followings - 1;
+            following_pool.last_price = current_price;
+            following_pool.price = profile_price::getProfilePrice(following_pool.no_of_followers, coefficient, impact);
     }
 
 
